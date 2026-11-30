@@ -1,11 +1,12 @@
 import { createClient } from '@supabase/supabase-js'
-import { ref, readonly } from 'vue'
+import { computed, ref, readonly } from 'vue'
 
 const buildTimeUrl = import.meta.env.VITE_SUPABASE_URL
 const buildTimeKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
 const client = ref(null)
 const ready = ref(Boolean(buildTimeUrl && buildTimeKey))
+const turnstileSiteKey = ref(import.meta.env.VITE_TURNSTILE_SITE_KEY || '')
 let configuredUrl = null
 let initPromise = null
 
@@ -34,6 +35,14 @@ export function getSupabaseUrl() {
   return configuredUrl
 }
 
+export function getTurnstileSiteKey() {
+  return turnstileSiteKey.value
+}
+
+export const turnstileSiteKeyRef = readonly(turnstileSiteKey)
+
+export const isTurnstileEnabled = computed(() => Boolean(turnstileSiteKey.value))
+
 export async function initSupabase() {
   if (initPromise) {
     return initPromise
@@ -54,6 +63,9 @@ export async function initSupabase() {
       if (response.ok) {
         const data = await response.json()
         applyConfig(data.supabaseUrl, data.supabaseAnonKey)
+        if (data.turnstileSiteKey) {
+          turnstileSiteKey.value = data.turnstileSiteKey
+        }
       }
     } catch {
       // Local Vite dev without Worker falls back to build-time env only.

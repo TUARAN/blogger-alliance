@@ -1,3 +1,6 @@
+import { getTurnstileSiteKey } from './auth/turnstile.js'
+import { handlePublicAuthLogin, handlePublicAuthRegister } from './auth/emailAuthRoutes.js'
+
 function json(data, init = {}) {
   return new Response(JSON.stringify(data), {
     ...init,
@@ -759,7 +762,8 @@ async function handlePublic(request, env) {
     return json(
       {
         supabaseUrl: env.SUPABASE_URL,
-        supabaseAnonKey: env.SUPABASE_ANON_KEY
+        supabaseAnonKey: env.SUPABASE_ANON_KEY,
+        turnstileSiteKey: getTurnstileSiteKey(env)
       },
       {
         headers: {
@@ -767,6 +771,14 @@ async function handlePublic(request, env) {
         }
       }
     )
+  }
+
+  if (request.method === 'POST' && url.pathname === '/api/public/auth/register') {
+    return handlePublicAuthRegister(request, env)
+  }
+
+  if (request.method === 'POST' && url.pathname === '/api/public/auth/login') {
+    return handlePublicAuthLogin(request, env)
   }
 
   if (missingSupabaseDataConfig(env)) {

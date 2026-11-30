@@ -9,6 +9,8 @@ import AccountSupportHint from '../../components/AccountSupportHint.vue'
 import EmailProviderHint from '../../components/EmailProviderHint.vue'
 import OAuthButtons from '../../components/OAuthButtons.vue'
 import AuthModeSwitch from '../../components/AuthModeSwitch.vue'
+import TurnstileChallenge from '../../components/TurnstileChallenge.vue'
+import { turnstileSiteKeyRef } from '../../lib/supabase.js'
 
 const router = useRouter()
 const { signIn, resendVerificationEmail, isSupabaseConfigured, initialized, loading: authLoading } = useAuth()
@@ -19,6 +21,7 @@ const isSubmitting = ref(false)
 const isResending = ref(false)
 const resendCooldown = ref(0)
 const errorMessage = ref('')
+const captchaToken = ref('')
 
 let resendTimer = null
 
@@ -91,7 +94,8 @@ async function handleSubmit() {
 
   const { error, verificationPending } = await signIn({
     email: email.value.trim(),
-    password: password.value
+    password: password.value,
+    captchaToken: captchaToken.value
   })
 
   isSubmitting.value = false
@@ -168,6 +172,15 @@ async function handleSubmit() {
               class="h-11 w-full rounded-lg border border-slate-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
           </div>
+
+          <TurnstileChallenge
+            v-if="turnstileSiteKeyRef"
+            :site-key="turnstileSiteKeyRef"
+            action="login"
+            silent
+            @token="(token) => { captchaToken = token || '' }"
+            @error="() => { captchaToken = '' }"
+          />
 
           <p v-if="errorMessage" class="text-sm text-red-600">{{ errorMessage }}</p>
           <div v-if="showVerificationHelp" class="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">

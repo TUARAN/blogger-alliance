@@ -21,6 +21,8 @@
     "ledger:migrate-excel": "node scripts/migrate-excel-to-ledger.mjs",
     "ledger:restore-aux": "node scripts/ledger-restore-aux.mjs",
     "supabase:auth-urls": "node scripts/configure-supabase-auth-urls.mjs",
+    "supabase:auth-captcha-check": "node scripts/check-supabase-auth-captcha.mjs",
+    "test:auth": "node --test tests/auth/*.test.mjs",
     "metrics:login": "node scripts/collect-visible-metrics.mjs login",
     "metrics:collect": "node scripts/collect-visible-metrics.mjs collect"
   },

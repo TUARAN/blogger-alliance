@@ -163,25 +163,33 @@ export function useAuth() {
     return session?.access_token ?? null
   }
 
-  async function signUp({ email, password, displayName: name }) {
+  async function signUp({ email, password, displayName: name, captchaToken = '' }) {
     const supabase = getSupabaseClient()
 
     if (!supabase) {
       return { data: null, error: { message: AUTH_COPY.serviceUnavailable } }
     }
 
-    return callWithNetworkGuard('signUp', () =>
-      supabase.auth.signUp({
-        email,
-        password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/auth/login`,
-          data: {
-            display_name: name
-          }
-        }
+    return callWithNetworkGuard('signUp', async () => {
+      const response = await fetch('/api/public/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email,
+          password,
+          displayName: name,
+          captchaToken
+        })
       })
-    )
+      const payload = await response.json().catch(() => ({}))
+      if (!response.ok) {
+        return {
+          data: null,
+          error: { message: payload.error || 'REGISTER_FAILED', code: payload.error }
+        }
+      }
+      return { data: { user: null, session: null, pendingConfirmation: true }, error: null }
+    })
   }
 
   /**
@@ -205,16 +213,49 @@ export function useAuth() {
     )
   }
 
-  async function signIn({ email, password }) {
+  async function signIn({ email, password, captchaToken = '' }) {
     const supabase = getSupabaseClient()
 
     if (!supabase) {
       return { data: null, error: { message: AUTH_COPY.serviceUnavailable } }
     }
 
-    const result = await callWithNetworkGuard('signIn', () =>
-      supabase.auth.signInWithPassword({ email, password })
-    )
+    const result = await callWithNetworkGuard('signIn', async () => {
+      const response = await fetch('/api/public/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password, captchaToken })
+      })
+      const payload = await response.json().catch(() => ({}))
+      if (!response.ok) {
+        return {
+          data: null,
+          error: { message: payload.error || 'INVALID_CREDENTIALS', code: payload.error }
+        }
+      }
+
+      const session = payload.session
+      if (!session?.access_token || !session?.refresh_token) {
+        return {
+          data: null,
+          error: { message: 'SUPABASE_AUTH_INVALID_RESPONSE', code: 'auth_invalid_response' }
+        }
+      }
+
+      const { data, error } = await supabase.auth.setSession({
+        access_token: session.access_token,
+        refresh_token: session.refresh_token
+      })
+      return { data, error }
+    })
+
+    if (result.error) {
+      return {
+        data: null,
+        error: result.error,
+        verificationPending: false
+      }
+    }
 
     if (result.data?.user && isEmailVerificationExpired(result.data.user)) {
       await supabase.auth.signOut({ scope: 'local' })

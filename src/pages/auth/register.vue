@@ -9,6 +9,8 @@ import AccountSupportHint from '../../components/AccountSupportHint.vue'
 import EmailProviderHint from '../../components/EmailProviderHint.vue'
 import OAuthButtons from '../../components/OAuthButtons.vue'
 import AuthModeSwitch from '../../components/AuthModeSwitch.vue'
+import TurnstileChallenge from '../../components/TurnstileChallenge.vue'
+import { turnstileSiteKeyRef } from '../../lib/supabase.js'
 
 const router = useRouter()
 const { signUp, resendVerificationEmail, isSupabaseConfigured, initialized, loading: authLoading } = useAuth()
@@ -23,6 +25,7 @@ const resendCooldown = ref(0)
 const errorMessage = ref('')
 const verificationPending = ref(false)
 const registeredEmail = ref('')
+const captchaToken = ref('')
 
 let resendTimer = null
 
@@ -89,19 +92,14 @@ async function handleSubmit() {
   const { data, error } = await signUp({
     email: email.value.trim(),
     password: password.value,
-    displayName: displayName.value.trim()
+    displayName: displayName.value.trim(),
+    captchaToken: captchaToken.value
   })
 
   isSubmitting.value = false
 
   if (error) {
     errorMessage.value = formatAuthError(error, '注册失败，请稍后重试。')
-    return
-  }
-
-  if (data?.session) {
-    showToast('注册成功，请在 24 小时内完成邮箱验证。', { type: 'warning' })
-    router.replace('/workspace')
     return
   }
 
@@ -242,6 +240,15 @@ async function handleResend() {
               class="h-11 w-full rounded-lg border border-slate-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             >
           </div>
+
+          <TurnstileChallenge
+            v-if="turnstileSiteKeyRef"
+            :site-key="turnstileSiteKeyRef"
+            action="register"
+            silent
+            @token="(token) => { captchaToken = token || '' }"
+            @error="() => { captchaToken = '' }"
+          />
 
           <p v-if="errorMessage" class="text-sm text-red-600">{{ errorMessage }}</p>
 

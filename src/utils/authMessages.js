@@ -8,6 +8,24 @@ export function getRoleLabel(role) {
   return ROLE_LABELS[role] || '普通成员'
 }
 
+const API_AUTH_ERROR_MESSAGES = {
+  INVALID_CREDENTIALS: '邮箱或密码不正确，请检查后重试。',
+  REGISTER_FAILED: '注册失败，请稍后再试。',
+  SIGNUP_DISABLED: '当前暂不支持新用户注册，请联系管理员。',
+  USER_ALREADY_REGISTERED: '该邮箱已注册，请直接登录。',
+  CAPTCHA_FAILED: '人机验证未通过，请刷新后重试。',
+  CAPTCHA_UNAVAILABLE:
+    '邮箱服务仍要求人机验证，本站已降级放行但未获 Supabase 接受。请改用 GitHub / Google 登录，或在 Supabase 关闭 Attack Protection 中的 CAPTCHA。',
+  RATE_LIMITED: '请求过于频繁，请稍后再试。',
+  SUPABASE_AUTH_UNAVAILABLE: '账号服务暂不可用，请稍后再试。',
+  TURNSTILE_FAILED: '人机验证未通过，请刷新后重试。',
+  TURNSTILE_UPSTREAM: '人机验证服务暂时不可用，请稍后再试。',
+  TURNSTILE_MISCONFIGURED: '人机验证未正确配置，请稍后再试。',
+  INVALID_EMAIL: '请输入有效的邮箱地址。',
+  INVALID_PASSWORD: '密码长度需要在 6 到 128 位之间。',
+  EMAIL_NOT_CONFIRMED: '邮箱尚未验证，请先查收邮件并点击验证链接。'
+}
+
 const AUTH_ERROR_MESSAGES = {
   invalid_credentials: '邮箱或密码不正确，请检查后重试。',
   email_not_confirmed: '邮箱尚未验证，请先查收邮件并点击验证链接。',
@@ -68,12 +86,20 @@ export function formatAuthError(error, fallback = '操作失败，请稍后重�
   }
 
   if (typeof error === 'string') {
-    return normalizeAuthErrorMessage(error) || error
+    return API_AUTH_ERROR_MESSAGES[error] || normalizeAuthErrorMessage(error) || error
+  }
+
+  if (error.code && API_AUTH_ERROR_MESSAGES[error.code]) {
+    return API_AUTH_ERROR_MESSAGES[error.code]
   }
 
   const mapped = normalizeAuthErrorMessage(error.message)
   if (mapped) {
     return mapped
+  }
+
+  if (error.message && API_AUTH_ERROR_MESSAGES[error.message]) {
+    return API_AUTH_ERROR_MESSAGES[error.message]
   }
 
   if (error.message?.includes('Supabase') || error.message?.includes('环境变量')) {

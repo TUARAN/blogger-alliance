@@ -81,6 +81,13 @@ npm run supabase:migrate
 
 登录、注册页共用 Supabase Auth；`src/components/OAuthButtons.vue` 调用 `signInWithOAuth`，登录后回到 `/workspace`。`profiles` 保存昵称、头像和业务角色；角色不能从用户可修改的 `user_metadata` 直接推断。
 
+邮箱密码注册/登录走 Worker `/api/public/auth/register` 与 `/api/public/auth/login`（与 2aran 一致）：
+
+- Edge 侧 IP / 邮箱维度限流兜底；Turnstile **可选**——有 token 且 siteverify 通过则写入 `gotrue_meta_security.captcha_token`，否则降级调用 Supabase（不带 captcha）。
+- 前台 `TurnstileChallenge` 为静默模式：脚本未加载时**不**长期禁用提交按钮。
+- 生产须在 Supabase 项目 `pmgpykadirszazskjdhr` → Authentication → **Attack Protection** → **Enable Captcha protection 关闭**。若仍强制 CAPTCHA，降级路径会出现 `captcha_failed` / `CAPTCHA_UNAVAILABLE`。可用 `npm run supabase:auth-captcha-check`（需 `SUPABASE_ACCESS_TOKEN`）复核。
+- Wrangler secrets：`TURNSTILE_SITE_KEY`、`TURNSTILE_SECRET_KEY`；`TURNSTILE_HOSTNAMES` 须包含 `blogger-alliance.cn` 等正式域名。本站无签到/领币类高危写接口；若今后新增，须强制 Turnstile，不得套用邮箱注册的降级逻辑。
+
 当前生产配置（2026-10-14）：
 
 - Supabase 项目 `tuaran`，ref 为 `pmgpykadirszazskjdhr`；邮箱和 GitHub 提供商已启用。
@@ -120,6 +127,8 @@ cp .dev.vars.example .dev.vars
 - `SUPABASE_URL`：Supabase 项目 URL
 - `SUPABASE_ANON_KEY`：Supabase anon / publishable key
 - `SUPABASE_SERVICE_ROLE_KEY`：Supabase service role key，仅 Worker 服务端使用
+- `SITE_ORIGIN`：邮箱确认回跳用站点源（默认 `https://blogger-alliance.cn`）
+- `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY` / `TURNSTILE_HOSTNAMES`：邮箱人机验证（可选）
 
 部署前还需要把它们写入 Cloudflare：
 
@@ -127,6 +136,9 @@ cp .dev.vars.example .dev.vars
 npx wrangler secret put SUPABASE_URL
 npx wrangler secret put SUPABASE_ANON_KEY
 npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+npx wrangler secret put TURNSTILE_SITE_KEY
+npx wrangler secret put TURNSTILE_SECRET_KEY
+# 可选：npx wrangler secret put TURNSTILE_HOSTNAMES
 ```
 
 ### 3) 一次性初始化 / 灾备导入
