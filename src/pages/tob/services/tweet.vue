@@ -100,6 +100,23 @@
         </div>
       </section>
 
+      <section class="bg-white/80 backdrop-blur-sm rounded-2xl border border-gray-200 shadow-sm p-6">
+        <h2 class="text-lg font-semibold text-gray-900">合作协议模版</h2>
+        <p class="mt-2 text-sm text-gray-600 leading-relaxed">
+          推文推广合作可先下载协议模版，双方确认合作范围、交付与结算条款后再签约。正式文本以双方盖章或签署版本为准。
+        </p>
+        <a
+          :href="tweetAgreementFile"
+          download="博主联盟推文推广合作协议模版.docx"
+          class="mt-4 inline-flex items-center gap-2 rounded-lg border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-medium text-indigo-800 transition-colors hover:bg-indigo-100"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" class="h-4 w-4" aria-hidden="true">
+            <path fill-rule="evenodd" d="M10 2a.75.75 0 01.75.75v8.69l3.22-3.22a.75.75 0 111.06 1.06l-4.5 4.5a.75.75 0 01-1.06 0l-4.5-4.5a.75.75 0 111.06-1.06l3.22 3.22V2.75A.75.75 0 0110 2zM3.75 16a.75.75 0 000 1.5h12.5a.75.75 0 000-1.5H3.75z" clip-rule="evenodd" />
+          </svg>
+          下载推文推广合作协议模版（.docx）
+        </a>
+      </section>
+
       <div class="flex flex-wrap gap-3 pt-2">
         <router-link
           to="/cases/tweet"
@@ -114,4 +131,5 @@
 
 <script setup>
 import ServiceDetailPageLayout from '../../../components/ServiceDetailPageLayout.vue'
+import tweetAgreementFile from '../../../data/博主联盟推文推广合作协议模版.docx?url'
 </script>
