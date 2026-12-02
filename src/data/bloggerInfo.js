@@ -692,6 +692,23 @@ export const bloggersData = [
     }
   },
 
+  {
+    id: 45,
+    name: '阿宝哥',
+    avatar: 'https://avatars.githubusercontent.com/u/4220799?v=4',
+    introduction: '掘金优秀创作者、7级签约作者，运营公众号「全栈修仙之路」，聚焦 AI Agent 开发与 3D。',
+    followers: '20K+',
+    socialAccounts: [
+      { platform: '掘金', url: 'https://juejin.cn/user/764915822103079/posts', icon: '📝' },
+      { platform: '思否', url: 'https://segmentfault.com/a/1190000008754631', icon: '💻' },
+      { platform: 'GitHub', url: 'https://github.com/semlinker', icon: '🐙' },
+    ],
+    expandedContent: {
+      specialties: ['AI Agent 开发', '3D'],
+      achievements: ['掘金优秀创作者', '掘金7级签约作者', '掘金文章累计阅读量超230万'],
+      recentPosts: [],
+    },
+  },
 ]
 
 // 合作热度排序优先级（按列表顺序：越靠前越高）
