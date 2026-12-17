@@ -102,6 +102,7 @@
             @click="activeLedgerView = 'progress'"
           >
             活动进度
+            <span class="ml-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700">内部可见</span>
           </button>
           <button
             v-if="isAdmin"
@@ -111,10 +112,14 @@
             @click="activeLedgerView = 'ops'"
           >
             运营支撑
+            <span class="ml-1 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-900">仅管理员</span>
           </button>
           <button v-if="isAdmin" type="button" class="min-h-10 rounded-lg px-4 text-sm font-semibold"
             :class="activeLedgerView === 'quotes' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-50'"
-            @click="activeLedgerView = 'quotes'">商务报价</button>
+            @click="activeLedgerView = 'quotes'">
+            商务报价
+            <span class="ml-1 rounded-full bg-indigo-100 px-1.5 py-0.5 text-[10px] font-medium text-indigo-800">仅管理员</span>
+          </button>
         </div>
 
         <template v-if="activeLedgerView === 'progress'">

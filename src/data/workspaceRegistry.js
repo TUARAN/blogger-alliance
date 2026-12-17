@@ -22,6 +22,7 @@ export const WORKSPACE_SECTIONS = [
         title: '服务介绍',
         description: '推文、引流、社群三项付费合作的报价与选型。',
         tag: '品牌合作',
+        visibility: 'public',
         icon: '🔥',
         to: '/tob/services',
         theme: {
@@ -36,6 +37,7 @@ export const WORKSPACE_SECTIONS = [
         title: '合作案例',
         description: '已整理的合作案例、服务样例与交付展示。',
         tag: '案例展示',
+        visibility: 'public',
         icon: '📌',
         to: '/cases',
         theme: {
@@ -50,6 +52,7 @@ export const WORKSPACE_SECTIONS = [
         title: '联盟学院',
         description: '学习资料、工具资源与知识沉淀。',
         tag: '知识学习',
+        visibility: 'public',
         icon: '📚',
         to: { path: '/academy', query: { tab: 'knowledge' } },
         theme: {
@@ -64,6 +67,7 @@ export const WORKSPACE_SECTIONS = [
         title: '矩阵联盟',
         description: '从 KOL 推广升级为全民内容共创与矩阵分发系统。',
         tag: '建设中',
+        visibility: 'public',
         icon: '🧩',
         to: '/matrix',
         theme: {
@@ -78,6 +82,7 @@ export const WORKSPACE_SECTIONS = [
         title: '更新日志',
         description: '按版本与周维度回看联盟中心、服务页、案例与数据底座演进。',
         tag: '产品动态',
+        visibility: 'public',
         icon: '📝',
         to: '/workspace/changelog',
         theme: {
@@ -99,6 +104,7 @@ export const WORKSPACE_SECTIONS = [
         title: '数据台账',
         description: '合作进度、数据报告与年度总览统一维护入口。',
         tag: '数据管理',
+        visibility: 'internal',
         icon: '🗂️',
         to: '/tob/internal',
         theme: {
@@ -113,6 +119,7 @@ export const WORKSPACE_SECTIONS = [
         title: '同步分发',
         description: 'syncblog.cn 多平台内容同步与分发，配合台账录入独立报告。',
         tag: '外部工具',
+        visibility: 'public',
         icon: '🔄',
         external: true,
         href: 'https://syncblog.cn',
@@ -135,6 +142,7 @@ export const WORKSPACE_SECTIONS = [
         title: '商务报价',
         description: '报价方案、阶梯定价、多轮议价、利润测算、报价导出与客户合作历史。',
         tag: '商务运营',
+        visibility: 'admin',
         icon: '💼',
         to: '/tob/quotes',
         theme: {
@@ -149,6 +157,7 @@ export const WORKSPACE_SECTIONS = [
         title: '用户管理',
         description: '查看注册用户，分配成员、内部、管理员角色（仅管理员可用）。',
         tag: '用户体系',
+        visibility: 'admin',
         icon: '👥',
         to: '/workspace/users',
         theme: {
@@ -163,6 +172,7 @@ export const WORKSPACE_SECTIONS = [
         title: '云服务自推广',
         description: '阿里云落地页素材、模版、选题与内容飞轮中控台。',
         tag: '推广素材',
+        visibility: 'admin',
         icon: '☁️',
         to: '/workspace/cloud-promo',
         theme: {

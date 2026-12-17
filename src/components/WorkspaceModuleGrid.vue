@@ -5,8 +5,18 @@ defineProps({
   compact: { type: Boolean, default: false }
 })
 
+const VISIBILITY_META = {
+  public: { label: '公开可见', className: 'bg-slate-100 text-slate-600' },
+  internal: { label: '内部成员及以上', className: 'bg-sky-50 text-sky-700' },
+  admin: { label: '仅管理员', className: 'bg-rose-50 text-rose-700' }
+}
+
 function moduleCta(module) {
   return module.external ? WORKSPACE_CTA.open : WORKSPACE_CTA.enter
+}
+
+function visibilityMeta(module) {
+  return VISIBILITY_META[module.visibility] || VISIBILITY_META.public
 }
 </script>
 
@@ -46,12 +56,20 @@ function moduleCta(module) {
               >
                 {{ module.icon }}
               </span>
-              <span
-                class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
-                :class="module.theme.tag"
-              >
-                <span>{{ module.tag }}</span>
-              </span>
+              <div class="flex flex-col items-end gap-1.5">
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
+                  :class="module.theme.tag"
+                >
+                  <span>{{ module.tag }}</span>
+                </span>
+                <span
+                  class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                  :class="visibilityMeta(module).className"
+                >
+                  {{ visibilityMeta(module).label }}
+                </span>
+              </div>
             </div>
 
             <h3 class="mt-5 font-bold text-gray-900" :class="compact ? 'text-lg' : 'text-xl'">
@@ -78,12 +96,20 @@ function moduleCta(module) {
               >
                 {{ module.icon }}
               </span>
-              <span
-                class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
-                :class="module.theme.tag"
-              >
-                <span>{{ module.tag }}</span>
-              </span>
+              <div class="flex flex-col items-end gap-1.5">
+                <span
+                  class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
+                  :class="module.theme.tag"
+                >
+                  <span>{{ module.tag }}</span>
+                </span>
+                <span
+                  class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold"
+                  :class="visibilityMeta(module).className"
+                >
+                  {{ visibilityMeta(module).label }}
+                </span>
+              </div>
             </div>
 
             <h3 class="mt-5 font-bold text-gray-900" :class="compact ? 'text-lg' : 'text-xl'">

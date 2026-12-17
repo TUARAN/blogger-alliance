@@ -72,8 +72,8 @@ onMounted(async () => {
             内部工作台 · 报价管理、阶梯定价、多轮议价、利润测算、导出与客户历史沉淀。
           </p>
         </div>
-        <span class="inline-flex w-fit items-center rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">
-          仅站长可查看完整商务金额
+        <span class="inline-flex w-fit items-center rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">
+          仅管理员（站长）可见 · 含完整商务金额
         </span>
       </div>
 
