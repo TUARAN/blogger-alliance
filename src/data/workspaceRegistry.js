@@ -97,7 +97,7 @@ export const WORKSPACE_SECTIONS = [
       {
         id: 'ledger',
         title: '数据台账',
-        minRole: 'internal',
+        roles: ['internal', 'manager'],
         description: '合作进度、数据报告与年度总览统一维护入口。',
         tag: '数据管理',
         icon: '🗂️',

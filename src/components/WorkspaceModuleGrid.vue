@@ -11,6 +11,9 @@ const { role, isAuthenticated } = useAuth()
 const ROLE_RANK = { member: 0, internal: 1, manager: 2, admin: 3 }
 
 function canSeeModule(module) {
+  if (Array.isArray(module.roles)) {
+    return isAuthenticated.value && module.roles.includes(role.value)
+  }
   if (!module.minRole || module.minRole === 'member') return true
   if (!isAuthenticated.value) return false
   return (ROLE_RANK[role.value] ?? 0) >= (ROLE_RANK[module.minRole] ?? 0)

@@ -79,7 +79,7 @@ onMounted(async () => {
       <div v-else-if="!settlementDevice" class="rounded-2xl border border-amber-200 bg-white p-5 md:p-6">
         <h2 class="text-lg font-bold text-slate-900">需要启用金额查看</h2>
         <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-          报价与采购成本仅管理员可见，并会自动同步保存。
+          报价与采购成本仅站长可见，并会自动同步保存。
         </p>
         <p v-if="deviceError" class="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-800">{{ deviceError }}</p>
         <div class="mt-4 flex flex-wrap gap-2">

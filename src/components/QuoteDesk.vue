@@ -479,7 +479,7 @@ onMounted(() => {
           <h2 class="mt-2 text-2xl font-bold text-slate-900">商务报价与议价管理</h2>
           <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
             管理对外报价、内部采购价与最终成交价，自动测算利润空间、保存多轮议价快照并沉淀同品牌历史合作。
-            仅管理员可见，数据自动同步保存。
+            仅站长可见，数据自动同步保存。
           </p>
         </div>
         <div class="flex flex-wrap gap-2">

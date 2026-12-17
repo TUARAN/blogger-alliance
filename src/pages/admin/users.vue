@@ -14,8 +14,8 @@ const { initAuth, isAdmin, loading: authLoading, user, getAccessToken } = useAut
 const ROLE_OPTIONS = [
   { value: 'member', label: '普通成员' },
   { value: 'internal', label: '内部成员' },
-  { value: 'manager', label: '普通管理员' },
-  { value: 'admin', label: '管理员' }
+  { value: 'manager', label: '管理员' },
+  { value: 'admin', label: '站长' }
 ]
 
 const ROLE_BADGE = {

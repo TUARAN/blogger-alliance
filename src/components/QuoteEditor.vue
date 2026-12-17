@@ -639,7 +639,7 @@ function closePreview() {
             <span class="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">{{ statusLabel }}</span>
             <span v-if="statusCode === 'expired'" class="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700">已过有效期</span>
           </div>
-          <p class="mt-1 text-xs text-slate-500">仅管理员可见 · 自动同步保存。</p>
+          <p class="mt-1 text-xs text-slate-500">仅站长可见 · 自动同步保存。</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" class="btn" :disabled="working" @click="duplicateAction">复制为新一期</button>

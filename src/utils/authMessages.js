@@ -1,7 +1,8 @@
 export const ROLE_LABELS = {
   member: '普通成员',
   internal: '内部成员',
-  admin: '管理员'
+  manager: '管理员',
+  admin: '站长'
 }
 
 export function getRoleLabel(role) {
