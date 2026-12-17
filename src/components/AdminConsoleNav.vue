@@ -6,7 +6,8 @@ const links = [
   { label: '数据台账', to: '/admin/ledger', match: '/admin/ledger' },
   { label: '商务报价', to: '/admin/quotes', match: '/admin/quotes' },
   { label: '用户管理', to: '/admin/users', match: '/admin/users' },
-  { label: '云服务自推广', to: '/admin/cloud-promo', match: '/admin/cloud-promo' }
+  { label: '云服务自推广', to: '/admin/cloud-promo', match: '/admin/cloud-promo' },
+  { label: '设备授权', to: '/admin/devices', match: '/admin/devices' }
 ]
 
 const route = useRoute()
