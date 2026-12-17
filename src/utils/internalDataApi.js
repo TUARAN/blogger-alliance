@@ -117,6 +117,27 @@ export async function updateUserRole(token, userId, role) {
   })
 }
 
+export async function fetchQuoteRecords(token) {
+  const payload = await apiRequest('/api/internal/admin/quotes', { token })
+  return Array.isArray(payload?.quotes) ? payload.quotes : []
+}
+
+export async function saveQuoteRecord(token, quoteId, { status, cipher, expectedRevision = 0 }) {
+  const payload = await apiRequest(`/api/internal/admin/quotes/${encodeURIComponent(quoteId)}`, {
+    method: 'PUT',
+    token,
+    body: { status, cipher, expectedRevision }
+  })
+  return payload?.quote || null
+}
+
+export async function deleteQuoteRecord(token, quoteId) {
+  return apiRequest(`/api/internal/admin/quotes/${encodeURIComponent(quoteId)}`, {
+    method: 'DELETE',
+    token
+  })
+}
+
 export function explainInternalDataError(error, context = 'read') {
   const code = error?.message || ''
 

@@ -128,8 +128,22 @@ export const WORKSPACE_SECTIONS = [
   {
     id: 'admin',
     title: '管理工具',
-    description: '用户权限、推广素材与运营后台工具。',
+    description: '用户权限、商务报价、推广素材与运营后台工具。',
     modules: [
+      {
+        id: 'quotes',
+        title: '商务报价',
+        description: '报价方案、阶梯定价、多轮议价、利润测算、报价导出与客户合作历史。',
+        tag: '商务运营',
+        icon: '💼',
+        to: '/tob/quotes',
+        theme: {
+          shadow: 'shadow-indigo-100/40',
+          icon: 'bg-indigo-100',
+          tag: 'bg-indigo-50 text-indigo-700',
+          cta: 'text-indigo-700'
+        }
+      },
       {
         id: 'users',
         title: '用户管理',

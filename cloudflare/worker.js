@@ -419,6 +419,162 @@ async function handleOpsSupportSummaries(request, env) {
   })
 }
 
+const QUOTE_STATUSES = new Set(['draft', 'quoted', 'negotiating', 'won', 'cancelled', 'expired'])
+const QUOTE_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/
+const QUOTE_CIPHER_MAX_LENGTH = 4 * 1024 * 1024
+
+export function isValidQuoteCipher(cipher) {
+  if (typeof cipher !== 'string' || cipher.length === 0 || cipher.length > QUOTE_CIPHER_MAX_LENGTH) return false
+  let envelope
+  try {
+    envelope = JSON.parse(cipher)
+  } catch {
+    return false
+  }
+  if (!envelope || typeof envelope !== 'object') return false
+  if (envelope.v !== 2 || envelope.alg !== 'AES-256-GCM') return false
+  if (!envelope.iv || !envelope.ct || !envelope.tag) return false
+  if (!Array.isArray(envelope.recipients) || envelope.recipients.length === 0) return false
+  const kids = new Set()
+  for (const recipient of envelope.recipients) {
+    if (!recipient?.kid || recipient?.alg !== 'RSA-OAEP-256' || !recipient?.ek) return false
+    if (kids.has(recipient.kid)) return false
+    kids.add(recipient.kid)
+  }
+  return true
+}
+
+export function mapQuoteRow(row) {
+  return {
+    id: row.id || '',
+    status: row.status || 'draft',
+    revision: Number(row.revision || 1),
+    cipher: row.cipher || '',
+    createdBy: row.created_by || '',
+    createdAt: row.created_at || '',
+    updatedAt: row.updated_at || ''
+  }
+}
+
+async function handleQuotesList(request, env) {
+  const session = await requireSession(request, env, 'admin')
+
+  if (!session.ok) {
+    return authFailureResponse(session)
+  }
+
+  const rows = await supabaseDataRequest(
+    env,
+    '/quote_records?select=id,status,revision,cipher,created_by,created_at,updated_at&order=updated_at.desc,id.asc'
+  )
+
+  return json({
+    quotes: (rows || []).map(mapQuoteRow)
+  })
+}
+
+async function handleQuoteSave(request, env, quoteId) {
+  const session = await requireSession(request, env, 'admin')
+
+  if (!session.ok) {
+    return authFailureResponse(session)
+  }
+
+  if (!QUOTE_ID_PATTERN.test(quoteId)) {
+    return json({ error: 'INVALID_QUOTE_ID' }, { status: 400 })
+  }
+
+  const body = await request.json().catch(() => null)
+  const status = String(body?.status || '').trim()
+  const cipher = body?.cipher
+  const expectedRevision = Number(body?.expectedRevision ?? 0)
+
+  if (!QUOTE_STATUSES.has(status)) {
+    return json({ error: 'INVALID_QUOTE_STATUS' }, { status: 400 })
+  }
+  if (!isValidQuoteCipher(cipher)) {
+    return json({ error: 'INVALID_QUOTE_ENVELOPE' }, { status: 400 })
+  }
+  if (!Number.isInteger(expectedRevision) || expectedRevision < 0) {
+    return json({ error: 'INVALID_QUOTE_REVISION' }, { status: 400 })
+  }
+
+  const now = new Date().toISOString()
+
+  try {
+    if (expectedRevision === 0) {
+      const existing = await supabaseDataRequest(
+        env,
+        `/quote_records?id=eq.${encodeURIComponent(quoteId)}&select=revision&limit=1`
+      )
+      if (existing?.length) {
+        return json({ error: 'QUOTE_CONFLICT' }, { status: 409 })
+      }
+      const rows = await supabaseDataRequest(env, '/quote_records', {
+        method: 'POST',
+        body: {
+          id: quoteId,
+          status,
+          revision: 1,
+          cipher,
+          created_by: session.user?.id || null,
+          created_at: now,
+          updated_at: now
+        },
+        prefer: 'return=representation'
+      })
+      const row = Array.isArray(rows) ? rows[0] : rows
+      if (!row) return json({ error: 'QUOTE_SAVE_FAILED' }, { status: 500 })
+      return json({ quote: mapQuoteRow(row) })
+    }
+
+    const rows = await supabaseDataRequest(
+      env,
+      `/quote_records?id=eq.${encodeURIComponent(quoteId)}&revision=eq.${expectedRevision}`,
+      {
+        method: 'PATCH',
+        body: {
+          status,
+          revision: expectedRevision + 1,
+          cipher,
+          updated_at: now
+        },
+        prefer: 'return=representation'
+      }
+    )
+    if (!Array.isArray(rows) || rows.length === 0) {
+      return json({ error: 'QUOTE_CONFLICT' }, { status: 409 })
+    }
+    return json({ quote: mapQuoteRow(rows[0]) })
+  } catch (error) {
+    if (error?.payload?.code === '23505' || error?.status === 409) {
+      return json({ error: 'QUOTE_CONFLICT' }, { status: 409 })
+    }
+    return dataErrorResponse(error)
+  }
+}
+
+async function handleQuoteDelete(request, env, quoteId) {
+  const session = await requireSession(request, env, 'admin')
+
+  if (!session.ok) {
+    return authFailureResponse(session)
+  }
+  if (!QUOTE_ID_PATTERN.test(quoteId)) {
+    return json({ error: 'INVALID_QUOTE_ID' }, { status: 400 })
+  }
+
+  try {
+    await supabaseDataRequest(env, `/quote_records?id=eq.${encodeURIComponent(quoteId)}`, {
+      method: 'DELETE',
+      prefer: 'return=minimal'
+    })
+    return json({ ok: true })
+  } catch (error) {
+    return dataErrorResponse(error)
+  }
+}
+
 async function handleClientReport(request, env, reportId) {
   const session = await requireSession(request, env, 'internal')
 
@@ -498,7 +654,8 @@ async function handleHealth(_request, env) {
       deals: Number(counts?.deals || 0),
       reports: Number(counts?.reports || 0),
       annualReports: Number(counts?.annualReports || 0),
-      opsSupportSummaries: Number(counts?.opsSupportSummaries || 0)
+      opsSupportSummaries: Number(counts?.opsSupportSummaries || 0),
+      quoteRecords: Number(counts?.quoteRecords || 0)
     },
     timestamp: new Date().toISOString()
   })
@@ -708,6 +865,24 @@ async function handleApi(request, env) {
     } catch (error) {
       return dataErrorResponse(error)
     }
+  }
+
+  if (request.method === 'GET' && url.pathname === '/api/internal/admin/quotes') {
+    try {
+      return await handleQuotesList(request, env)
+    } catch (error) {
+      return dataErrorResponse(error)
+    }
+  }
+
+  const quoteMatch = url.pathname.match(/^\/api\/internal\/admin\/quotes\/([^/]+)$/)
+
+  if (quoteMatch && request.method === 'PUT') {
+    return handleQuoteSave(request, env, decodeURIComponent(quoteMatch[1]))
+  }
+
+  if (quoteMatch && request.method === 'DELETE') {
+    return handleQuoteDelete(request, env, decodeURIComponent(quoteMatch[1]))
   }
 
   if (request.method === 'GET' && url.pathname === '/api/internal/reports/coop-ids') {

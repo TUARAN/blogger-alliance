@@ -33,6 +33,15 @@ const routes = [
     meta: { requires: 'internal' }
   },
   {
+    path: '/tob/quotes',
+    component: () => import('./pages/tob/quotes.vue'),
+    meta: { requires: 'admin' }
+  },
+  {
+    path: '/workspace/quotes',
+    redirect: '/tob/quotes'
+  },
+  {
     path: '/tob/deals',
     redirect: (to) => ({ path: '/tob/internal', query: { ...to.query, tab: 'deals' } })
   },

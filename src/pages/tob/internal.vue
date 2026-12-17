@@ -114,7 +114,7 @@
           </button>
           <button v-if="isAdmin" type="button" class="min-h-10 rounded-lg px-4 text-sm font-semibold"
             :class="activeLedgerView === 'quotes' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-50'"
-            @click="activeLedgerView = 'quotes'">报价与议价</button>
+            @click="activeLedgerView = 'quotes'">商务报价</button>
         </div>
 
         <template v-if="activeLedgerView === 'progress'">
@@ -411,7 +411,8 @@
         </template>
 
         <p v-else-if="isAdmin && activeLedgerView === 'quotes' && (!settlementDevice || settlementDevice.userId !== user?.id)" class="rounded-xl bg-white p-5">
-          请先在「活动进度」中启用本设备，再回来管理报价。
+          请先在「活动进度」中启用本设备，再回来管理商务报价；也可以前往
+          <router-link to="/tob/quotes" class="font-semibold text-indigo-700">商务报价工作台</router-link>。
         </p>
         <OpsSupportView
           v-else-if="isAdmin && activeLedgerView === 'ops'"

@@ -185,19 +185,92 @@ export async function rewrapDealsSettlementForDevice(deals, currentDevice, targe
   return settlements
 }
 
-// 只用于本机报价草稿。正式台账仍由 ledger:encrypt 生成。
-export async function sealQuoteBook(book, device) {
+function normalizeQuoteDevices(devices) {
+  const list = Array.isArray(devices) ? devices : [devices]
+  const unique = new Map()
+  for (const device of list) {
+    if (!device?.kid || !device?.publicKeyJwk) continue
+    if (!unique.has(device.kid)) unique.set(device.kid, device)
+  }
+  return [...unique.values()]
+}
+
+async function wrapDataKeyForDevice(dataKey, device) {
+  const rsa = await crypto.subtle.importKey('jwk', device.publicKeyJwk,
+    { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt'])
+  const wrapped = await crypto.subtle.encrypt({ name: 'RSA-OAEP' }, rsa, dataKey)
+  return {
+    kid: String(device.kid),
+    ...(device.userId ? { userId: String(device.userId) } : {}),
+    ...(device.label ? { label: String(device.label) } : {}),
+    alg: EXPECTED_WRAP_ALG,
+    ek: bytesToBase64(wrapped)
+  }
+}
+
+/**
+ * 为报价记录生成设备公钥密文信封。可同时授权给多台已登记设备，
+ * 服务端仅保存密文，浏览器使用本机不可导出私钥解密。
+ */
+export async function sealQuotePayload(payload, devices) {
+  const deviceList = normalizeQuoteDevices(devices)
+  if (deviceList.length === 0) throw new Error('QUOTE_DEVICE_PUBLIC_KEY_REQUIRED')
   const key = crypto.getRandomValues(new Uint8Array(32))
   const iv = crypto.getRandomValues(new Uint8Array(12))
   const aes = await crypto.subtle.importKey('raw', key, 'AES-GCM', false, ['encrypt'])
-  const rsa = await crypto.subtle.importKey('jwk', device.publicKeyJwk,
-    { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt'])
-  const wrapped = await crypto.subtle.encrypt('RSA-OAEP', rsa, key)
-  const data = new TextEncoder().encode(JSON.stringify(book))
-  const bytes = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aes, data))
-  return {
-    v: DEVICE_ENVELOPE_VERSION, alg: EXPECTED_ALG, iv: bytesToBase64(iv),
-    ct: bytesToBase64(bytes.slice(0, -16)), tag: bytesToBase64(bytes.slice(-16)),
-    recipients: [{ kid: device.kid, alg: EXPECTED_WRAP_ALG, ek: bytesToBase64(wrapped) }]
+  const recipients = []
+  for (const device of deviceList) {
+    recipients.push(await wrapDataKeyForDevice(key, device))
   }
+  const data = new TextEncoder().encode(JSON.stringify(payload))
+  const bytes = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aes, data))
+  return JSON.stringify({
+    v: DEVICE_ENVELOPE_VERSION,
+    alg: EXPECTED_ALG,
+    iv: bytesToBase64(iv),
+    ct: bytesToBase64(bytes.slice(0, -16)),
+    tag: bytesToBase64(bytes.slice(-16)),
+    recipients
+  })
+}
+
+export async function sealQuoteBook(book, deviceOrDevices) {
+  return sealQuotePayload(book, deviceOrDevices)
+}
+
+/**
+ * 给已有报价密文追加设备接收者，不改变 iv/ct/tag。
+ * 用于把历史报价授权给新登记的站长设备或批量刷新收件人。
+ */
+export async function addRecipientsToQuoteEnvelope(raw, currentDevice, targetDevices) {
+  const envelope = parseSettlementEnvelope(raw)
+  if (!envelope || envelope.v !== DEVICE_ENVELOPE_VERSION) {
+    throw new Error('SETTLEMENT_DEVICE_ENVELOPE_REQUIRED')
+  }
+  if (!currentDevice?.kid || !currentDevice?.privateKey) {
+    throw new Error('SETTLEMENT_DEVICE_KEY_REQUIRED')
+  }
+  const existing = new Set(envelope.recipients.map((item) => item.kid))
+  const targets = normalizeQuoteDevices(targetDevices).filter((device) => !existing.has(device.kid))
+  if (targets.length === 0) {
+    return typeof raw === 'string' ? raw : JSON.stringify(envelope)
+  }
+  const currentRecipient = envelope.recipients.find((item) => item.kid === currentDevice.kid)
+  if (!currentRecipient) throw new Error('SETTLEMENT_DEVICE_NOT_AUTHORIZED')
+
+  let rawDataKey
+  try {
+    rawDataKey = await crypto.subtle.decrypt(
+      { name: 'RSA-OAEP' },
+      currentDevice.privateKey,
+      base64ToBytes(currentRecipient.ek)
+    )
+  } catch {
+    throw new Error('SETTLEMENT_REWRAP_FAILED')
+  }
+  const recipients = [...envelope.recipients]
+  for (const device of targets) {
+    recipients.push(await wrapDataKeyForDevice(rawDataKey, device))
+  }
+  return JSON.stringify({ ...envelope, recipients })
 }

@@ -21,6 +21,7 @@
 | 台账 | `npm run ledger:sync` | 校验后同步台账到 Supabase |
 | 台账 | `npm run ledger:migrate-excel` | 一次性把 Excel 落成 `data/ledger` 文件 |
 | Supabase | `npm run supabase:auth-urls` | 配置 Auth URL，并开启“未验证邮箱可登录、24 小时验证链接” |
+| 报价 | `npm run test:quotes` | 报价计算、议价快照、导出脱敏、设备加密与权限隔离测试 |
 | 采集 | `npm run metrics:login` | Playwright 登录各平台并保存会话 |
 | 采集 | `npm run metrics:collect` | 批量采集页面可见互动数据 |
 
@@ -287,3 +288,23 @@ npm run ledger:validate && npm run ledger:sync
 - `content`：报告正文
 
 当前仓库已经移除前端加解密资产，内部数据统一走 `Worker + Supabase`。
+
+### 8) 商务报价与议价管理
+
+站长工作台入口：`/workspace` →「商务报价」，或直接访问 `/tob/quotes`；数据台账页的「商务报价」标签也可打开同一组件。页面仅 `admin`(owner) 可用。
+
+上线前需执行新迁移：
+
+```bash
+npm run supabase:migrate   # 包含 010_quote_records.sql
+```
+
+架构与安全约定：
+
+- Supabase `quote_records` 只存 `id/status/revision/cipher/created_at/updated_at/created_by`；业务明细（品牌、人员、报价、采购成本、利润、议价快照与内部备注）全部在浏览器端用站长设备公钥加密成 v2 信封后写入 `cipher`。数据库、Worker、日志与 Git 都不保存报价明文。
+- Worker 提供 `GET/PUT/DELETE /api/internal/admin/quotes`（及 `/:id`），每次请求都要求 `admin` 角色；`internal` / `manager` / `member` 返回 403，且不会查询报价表。更新使用 `expectedRevision` 乐观锁，冲突返回 409 `QUOTE_CONFLICT`。
+- 复用 `data/ledger/keys/devices.json` 中未撤销的设备公钥作为多收件人；一个报价密文可同时授权给全部已登记设备。新设备登记公钥并重新构建后，在任一已授权设备点击「刷新设备授权」即可为历史报价追加新设备接收者，不接触密文正文。
+- 报价状态：`draft` 草稿、`quoted` 已报价、`negotiating` 议价中、`won` 已成交、`cancelled` 已取消、`expired` 已过期（有效期过后页面也会提示）。成交/取消后记录锁定，可「复制为新一期」。
+- 对外「品牌方版本」、Excel/PDF 与微信话术只输出名单、公开画像、建议方向与报价汇总，严格排除采购成本、利润、最低成交价、还价历史、备选名单与内部备注；内部版与台账公开字段草稿仅供站长内部使用。
+- 报价成交不会自动修改正式台账。页面提供「复制台账公开字段草稿」（不含金额，`settlement: null`），仍需按 `data/ledger/README.md` 修改 JSON、运行 `ledger:validate` 与 `ledger:sync`。
+- 当前限制：PDF 通过浏览器打印窗口生成；Excel 为 UTF-8 HTML `.xls`；报价不支持多人实时协同编辑；没有设备私钥的浏览器无法解密金额；报价数字建议规则内置在 `src/utils/quotes.js` 的 `PRICING_CONFIG`，可按需调整后重新构建。
