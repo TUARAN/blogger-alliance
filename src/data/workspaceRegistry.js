@@ -3,7 +3,7 @@
  * - 分区：公开资源 / 成员入口 / 管理工具
  * - 卡片 title：功能名（2–6 字）
  * - 卡片 tag：功能类型（四字短语）
- * - 入口：站内「进入」、外链「打开」；权限由路由守卫与目标页处理
+ * - 入口：站内「进入」、外链「打开」；按角色在入口层过滤，路由守卫再做页面级校验
  */
 
 export const WORKSPACE_CTA = {
@@ -22,7 +22,6 @@ export const WORKSPACE_SECTIONS = [
         title: '服务介绍',
         description: '推文、引流、社群三项付费合作的报价与选型。',
         tag: '品牌合作',
-        visibility: 'public',
         icon: '🔥',
         to: '/tob/services',
         theme: {
@@ -37,7 +36,6 @@ export const WORKSPACE_SECTIONS = [
         title: '合作案例',
         description: '已整理的合作案例、服务样例与交付展示。',
         tag: '案例展示',
-        visibility: 'public',
         icon: '📌',
         to: '/cases',
         theme: {
@@ -52,7 +50,6 @@ export const WORKSPACE_SECTIONS = [
         title: '联盟学院',
         description: '学习资料、工具资源与知识沉淀。',
         tag: '知识学习',
-        visibility: 'public',
         icon: '📚',
         to: { path: '/academy', query: { tab: 'knowledge' } },
         theme: {
@@ -67,7 +64,6 @@ export const WORKSPACE_SECTIONS = [
         title: '矩阵联盟',
         description: '从 KOL 推广升级为全民内容共创与矩阵分发系统。',
         tag: '建设中',
-        visibility: 'public',
         icon: '🧩',
         to: '/matrix',
         theme: {
@@ -82,7 +78,6 @@ export const WORKSPACE_SECTIONS = [
         title: '更新日志',
         description: '按版本与周维度回看联盟中心、服务页、案例与数据底座演进。',
         tag: '产品动态',
-        visibility: 'public',
         icon: '📝',
         to: '/workspace/changelog',
         theme: {
@@ -102,9 +97,9 @@ export const WORKSPACE_SECTIONS = [
       {
         id: 'ledger',
         title: '数据台账',
+        minRole: 'internal',
         description: '合作进度、数据报告与年度总览统一维护入口。',
         tag: '数据管理',
-        visibility: 'internal',
         icon: '🗂️',
         to: '/tob/internal',
         theme: {
@@ -119,7 +114,6 @@ export const WORKSPACE_SECTIONS = [
         title: '同步分发',
         description: 'syncblog.cn 多平台内容同步与分发，配合台账录入独立报告。',
         tag: '外部工具',
-        visibility: 'public',
         icon: '🔄',
         external: true,
         href: 'https://syncblog.cn',
@@ -134,52 +128,22 @@ export const WORKSPACE_SECTIONS = [
   },
   {
     id: 'admin',
-    title: '管理工具',
-    description: '用户权限、商务报价、推广素材与运营后台工具。',
+    title: '站长后台',
+    description: '数据台账、运营支撑、商务报价、用户管理与推广工具集中入口。',
     modules: [
       {
-        id: 'quotes',
-        title: '商务报价',
-        description: '报价方案、阶梯定价、多轮议价、利润测算、报价导出与客户合作历史。',
-        tag: '商务运营',
-        visibility: 'admin',
-        icon: '💼',
-        to: '/tob/quotes',
+        id: 'admin-console',
+        title: '站长后台',
+        description: '统一管理数据台账、运营支撑、商务报价、用户权限与云服务自推广。',
+        tag: '站长专属',
+        minRole: 'admin',
+        icon: '🛠️',
+        to: '/admin',
         theme: {
-          shadow: 'shadow-indigo-100/40',
-          icon: 'bg-indigo-100',
-          tag: 'bg-indigo-50 text-indigo-700',
-          cta: 'text-indigo-700'
-        }
-      },
-      {
-        id: 'users',
-        title: '用户管理',
-        description: '查看注册用户，分配成员、内部、管理员角色（仅管理员可用）。',
-        tag: '用户体系',
-        visibility: 'admin',
-        icon: '👥',
-        to: '/workspace/users',
-        theme: {
-          shadow: 'shadow-fuchsia-100/40',
-          icon: 'bg-fuchsia-100',
-          tag: 'bg-fuchsia-50 text-fuchsia-700',
-          cta: 'text-fuchsia-700'
-        }
-      },
-      {
-        id: 'cloud-promo',
-        title: '云服务自推广',
-        description: '阿里云落地页素材、模版、选题与内容飞轮中控台。',
-        tag: '推广素材',
-        visibility: 'admin',
-        icon: '☁️',
-        to: '/workspace/cloud-promo',
-        theme: {
-          shadow: 'shadow-orange-100/40',
-          icon: 'bg-orange-100',
-          tag: 'bg-orange-50 text-orange-700',
-          cta: 'text-orange-700'
+          shadow: 'shadow-rose-100/40',
+          icon: 'bg-rose-100',
+          tag: 'bg-rose-50 text-rose-700',
+          cta: 'text-rose-700'
         }
       }
     ]

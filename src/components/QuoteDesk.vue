@@ -706,7 +706,7 @@ onMounted(() => {
               <button type="button" class="btn" @click="openRounds(record)">议价记录</button>
               <button type="button" class="btn" @click="duplicateFrom(record)">复制为新一期</button>
               <button v-if="record.brand" type="button" class="btn" @click="openHistory(record.brand)">客户合作历史</button>
-              <a href="/tob/internal" class="btn">前往数据台账</a>
+              <a href="/admin/ledger" class="btn">前往站长数据台账</a>
             </div>
           </template>
         </article>

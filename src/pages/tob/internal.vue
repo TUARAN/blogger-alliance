@@ -38,22 +38,6 @@
       </div>
 
       <div
-        v-else-if="!isInternal"
-        class="rounded-2xl border border-amber-200 bg-amber-50 p-5 md:p-6"
-      >
-        <h2 class="text-lg font-semibold text-amber-950 mb-2">{{ AUTH_COPY.internalAccessDeniedTitle }}</h2>
-        <p class="text-sm text-amber-800 mb-3">
-          {{ AUTH_COPY.internalAccessDeniedBody }}
-        </p>
-        <router-link
-          to="/workspace"
-          class="inline-flex h-10 items-center rounded-lg bg-amber-700 px-4 text-sm font-semibold text-white hover:bg-amber-800"
-        >
-          返回联盟中心
-        </router-link>
-      </div>
-
-      <div
         v-else-if="bootstrapError"
         class="rounded-2xl border border-red-200 bg-red-50 p-5 md:p-6"
       >
@@ -63,35 +47,7 @@
 
       <!-- Unified ledger -->
       <template v-else-if="isUnlocked">
-        <div class="mb-5 inline-flex flex-wrap rounded-xl border border-indigo-100 bg-white p-1 shadow-sm" aria-label="台账查看模式">
-          <button
-            type="button"
-            class="min-h-10 rounded-lg px-4 text-sm font-semibold transition-colors"
-            :class="activeLedgerView === 'progress' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
-            @click="activeLedgerView = 'progress'"
-          >
-            活动进度
-            <span class="ml-1 rounded-full bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700">内部可见</span>
-          </button>
-          <button
-            v-if="isAdmin"
-            type="button"
-            class="min-h-10 rounded-lg px-4 text-sm font-semibold transition-colors"
-            :class="activeLedgerView === 'ops' ? 'bg-amber-500 text-amber-950 shadow-sm' : 'text-slate-600 hover:bg-amber-50'"
-            @click="activeLedgerView = 'ops'"
-          >
-            运营支撑
-            <span class="ml-1 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-900">仅管理员</span>
-          </button>
-          <button v-if="isAdmin" type="button" class="min-h-10 rounded-lg px-4 text-sm font-semibold"
-            :class="activeLedgerView === 'quotes' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-50'"
-            @click="activeLedgerView = 'quotes'">
-            商务报价
-            <span class="ml-1 rounded-full bg-indigo-100 px-1.5 py-0.5 text-[10px] font-medium text-indigo-800">仅管理员</span>
-          </button>
-        </div>
 
-        <template v-if="activeLedgerView === 'progress'">
           <LedgerActivityHeatmap :deals="deals" :reports="reports" />
 
           <!-- Stats summary -->
@@ -242,9 +198,6 @@
                         {{ deal.progress || '—' }}
                       </span>
                       <p v-if="deal.remark" class="mt-1 text-xs text-slate-500 leading-5">{{ deal.remark }}</p>
-                      <div v-if="isAdmin && deal.ownerOnly && settlementMap.get(deal.id)?.activity" class="mt-2 text-xs leading-5 text-amber-900">
-                        <p class="whitespace-pre-line">{{ settlementMap.get(deal.id).activity }}</p>
-                      </div>
                     </td>
                     <td class="px-3 py-3 align-top text-slate-600 whitespace-nowrap">{{ deal.referrer || '—' }}</td>
                     <td class="px-3 py-3 align-top text-slate-600">{{ deal.owner || '—' }}</td>
@@ -319,7 +272,7 @@
           <!-- Orphan reports (no matching deal) -->
           <div v-if="orphanReports.length > 0" class="mt-5 rounded-2xl border border-amber-200 bg-amber-50 p-4">
           <h3 class="text-sm font-semibold text-amber-900 mb-2">未匹配合作的报告（{{ orphanReports.length }}）</h3>
-          <p class="text-xs text-amber-700 mb-3">以下报告的 cooperationId 未在合作列表中找到对应条目，建议在 data/ledger 中补全对应合作或修正报告。</p>
+          <p class="text-xs text-amber-700 mb-3">以下报告的 cooperationId 未匹配到合作条目。</p>
           <div class="space-y-2">
             <div
               v-for="report in orphanReports"
@@ -338,21 +291,6 @@
             </div>
           </div>
           </div>
-        </template>
-
-        <p v-else-if="isAdmin && activeLedgerView === 'quotes' && (!settlementDevice || settlementDevice.userId !== user?.id)" class="rounded-xl bg-white p-5">
-          商务报价暂不可用，请刷新页面重试；也可以前往
-          <router-link to="/tob/quotes" class="font-semibold text-indigo-700">商务报价工作台</router-link>。
-        </p>
-        <OpsSupportView
-          v-else-if="isAdmin && activeLedgerView === 'ops'"
-          :summaries="opsSupportSummaries"
-          :summary-map="opsSummaryMap"
-          :deals="deals"
-          :settlement-map="settlementMap"
-        />
-        <QuoteDesk v-if="isAdmin && settlementDevice && settlementDevice.userId === user?.id"
-          v-show="activeLedgerView === 'quotes'" :key="settlementDevice.kid" :device="settlementDevice" />
       </template>
     </section>
 
@@ -498,36 +436,21 @@
 </template>
 
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import AppNav from '../../components/AppNav.vue'
 import LedgerActivityHeatmap from '../../components/LedgerActivityHeatmap.vue'
-import QuoteDesk from '../../components/QuoteDesk.vue'
-import OpsSupportView from '../../components/OpsSupportView.vue'
 import { useAuth } from '../../composables/useAuth.js'
 import { AUTH_COPY } from '../../utils/authMessages.js'
 import {
   explainInternalDataError,
   fetchCommercialDeals,
-  fetchOpsSupportSummaries,
   fetchPromotionReports
 } from '../../utils/internalDataApi'
-import {
-  decryptDealsSettlementWithDevice,
-  isLegacySettlement,
-  rewrapDealsSettlementForDevice
-} from '../../utils/settlementCrypto.js'
-import {
-  createSettlementDeviceKey,
-  getDefaultDeviceLabel,
-  getSettlementDeviceKey,
-  toPublicDeviceConfig
-} from '../../utils/settlementDeviceKey.js'
 
-const { initAuth, isInternal, isAdmin, user, getAccessToken, loading: authLoading } = useAuth()
+const { initAuth, isInternal, getAccessToken, loading: authLoading } = useAuth()
 
 const deals = ref([])
 const reports = ref([])
-const opsSupportSummaries = ref([])
 const accessToken = ref('')
 const isUnlocked = ref(false)
 const isBootstrapping = ref(false)
@@ -540,26 +463,11 @@ const yearFilter = ref('all')
 const referrerFilter = ref('all')
 const reportFilter = ref('all')
 const keyword = ref('')
-const activeLedgerView = ref('progress')
 
 const expanded = reactive(new Set())
 const toolbarMessage = ref('')
 const toolbarError = ref('')
 let toolbarTimer = null
-
-// ---- 结算设备密钥（仅 owner；私钥不可导出，存于本浏览器 IndexedDB） ----
-const settlementMap = reactive(new Map())
-const opsSummaryMap = reactive(new Map())
-// CryptoKey 是浏览器原生对象，必须避免被 Vue 深层代理。
-const settlementDevice = shallowRef(null)
-const isSettingUpDevice = ref(false)
-const unauthorizedSettlementCount = ref(0)
-const rewrapFileInput = ref(null)
-const isRewrappingDevice = ref(false)
-const legacySettlementCount = computed(() => (
-  [...deals.value, ...opsSupportSummaries.value]
-    .filter((record) => isLegacySettlement(record?.settlement)).length
-))
 
 const reportViewerOpen = ref(false)
 const viewingReport = ref(null)
@@ -613,8 +521,6 @@ onBeforeUnmount(() => {
   if (reportViewerOpen.value) {
     document.body.style.overflow = previousBodyOverflow
   }
-  // 离开页面即清空内存中的结算明文；设备私钥仍由浏览器安全存储保管。
-  clearSettlementPlaintext()
 })
 
 function setToolbarMessage(text, isError = false) {
@@ -633,16 +539,12 @@ function setToolbarMessage(text, isError = false) {
 }
 
 async function loadAll() {
-  const [d, r, summaries] = await Promise.all([
+  const [d, r] = await Promise.all([
     fetchCommercialDeals(accessToken.value),
-    fetchPromotionReports(accessToken.value),
-    isAdmin.value ? fetchOpsSupportSummaries(accessToken.value) : Promise.resolve([])
+    fetchPromotionReports(accessToken.value)
   ])
-  deals.value = Array.isArray(d) ? d : []
+  deals.value = (Array.isArray(d) ? d : []).filter((deal) => !deal.ownerOnly)
   reports.value = Array.isArray(r) ? r : []
-  opsSupportSummaries.value = Array.isArray(summaries) ? summaries : []
-  // 数据刷新后清掉旧明文，随后用本机私钥对新密文自动解密。
-  clearSettlementPlaintext()
 }
 
 async function bootstrapInternalPage() {
@@ -666,7 +568,6 @@ async function bootstrapInternalPage() {
 
     accessToken.value = token
     await loadAll()
-    if (isAdmin.value) await prepareSettlementDevice()
     isUnlocked.value = true
   } catch (error) {
     bootstrapError.value = explainInternalDataError(error, 'read')
@@ -683,130 +584,11 @@ async function refreshAll() {
   try {
     accessToken.value = await getAccessToken() || accessToken.value
     await loadAll()
-    if (isAdmin.value) await prepareSettlementDevice()
     setToolbarMessage('已刷新最新数据。')
   } catch (error) {
     setToolbarMessage(explainInternalDataError(error, 'read'), true)
   } finally {
     isRefreshing.value = false
-  }
-}
-
-// ---- 结算设备密钥逻辑 ----
-async function decryptSettlementForCurrentDevice() {
-  clearSettlementPlaintext()
-  if (!settlementDevice.value) return
-  try {
-    const dealResult = await decryptDealsSettlementWithDevice(
-      deals.value,
-      settlementDevice.value
-    )
-    const summaryResult = await decryptDealsSettlementWithDevice(
-      opsSupportSummaries.value,
-      settlementDevice.value
-    )
-    for (const [id, plain] of dealResult.result) settlementMap.set(id, plain)
-    for (const [id, plain] of summaryResult.result) opsSummaryMap.set(id, plain)
-    unauthorizedSettlementCount.value = dealResult.unauthorized.length + summaryResult.unauthorized.length
-  } catch {
-    clearSettlementPlaintext()
-    setToolbarMessage('金额数据加载失败，请刷新重试。', true)
-  }
-}
-
-function clearSettlementPlaintext() {
-  settlementMap.clear()
-  opsSummaryMap.clear()
-  unauthorizedSettlementCount.value = 0
-}
-
-async function prepareSettlementDevice() {
-  try {
-    settlementDevice.value = await getSettlementDeviceKey(user.value?.id)
-    await decryptSettlementForCurrentDevice()
-  } catch {
-    settlementDevice.value = null
-    clearSettlementPlaintext()
-    setToolbarMessage('当前浏览器无法加载金额数据。', true)
-  }
-}
-
-async function setupSettlementDevice() {
-  if (!user.value?.id || isSettingUpDevice.value) return
-  isSettingUpDevice.value = true
-  try {
-    settlementDevice.value = await createSettlementDeviceKey(
-      user.value.id,
-      getDefaultDeviceLabel()
-    )
-    downloadSettlementPublicKey()
-    await decryptSettlementForCurrentDevice()
-    setToolbarMessage('金额查看已启用。')
-  } catch {
-    setToolbarMessage('启用失败，请重试。', true)
-  } finally {
-    isSettingUpDevice.value = false
-  }
-}
-
-function downloadSettlementPublicKey() {
-  if (!settlementDevice.value) return
-  const config = toPublicDeviceConfig(settlementDevice.value)
-  const blob = new Blob([`${JSON.stringify(config, null, 2)}\n`], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `settlement-device-${config.kid.replace(/[^a-zA-Z0-9_-]/g, '_')}.public.json`
-  link.click()
-  URL.revokeObjectURL(url)
-}
-
-function downloadJsonFile(filename, payload) {
-  const blob = new Blob([`${JSON.stringify(payload, null, 2)}\n`], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  link.click()
-  URL.revokeObjectURL(url)
-}
-
-function chooseRewrapPublicKey() {
-  rewrapFileInput.value?.click()
-}
-
-async function handleRewrapPublicKey(event) {
-  const file = event.target?.files?.[0]
-  if (!file || !settlementDevice.value || isRewrappingDevice.value) return
-  isRewrappingDevice.value = true
-  try {
-    const targetDevice = JSON.parse(await file.text())
-    if (!targetDevice?.kid || !targetDevice?.publicKeyJwk || !targetDevice?.label) {
-      throw new Error('SETTLEMENT_TARGET_DEVICE_INVALID')
-    }
-    const settlements = await rewrapDealsSettlementForDevice(
-      deals.value,
-      settlementDevice.value,
-      targetDevice
-    )
-    const summarySettlements = await rewrapDealsSettlementForDevice(
-      opsSupportSummaries.value,
-      settlementDevice.value,
-      targetDevice
-    )
-    const count = Object.keys(settlements).length + Object.keys(summarySettlements).length
-    downloadJsonFile(`settlement-rewrap-${targetDevice.kid.replace(/[^a-zA-Z0-9_-]/g, '_')}.json`, {
-      version: 1,
-      targetDevice,
-      settlements,
-      summarySettlements
-    })
-    setToolbarMessage(`已导出新设备授权凭证（${count} 条记录）。`)
-  } catch {
-    setToolbarMessage('新设备授权失败，请确认选择的文件正确。', true)
-  } finally {
-    isRewrappingDevice.value = false
-    if (event.target) event.target.value = ''
   }
 }
 

@@ -1,9 +1,9 @@
 <script setup>
 import { onMounted, ref, shallowRef } from 'vue'
 import AppNav from '../../components/AppNav.vue'
+import AdminConsoleNav from '../../components/AdminConsoleNav.vue'
 import QuoteDesk from '../../components/QuoteDesk.vue'
 import { useAuth } from '../../composables/useAuth.js'
-import { AUTH_COPY } from '../../utils/authMessages.js'
 import {
   createSettlementDeviceKey,
   getDefaultDeviceLabel,
@@ -64,29 +64,16 @@ onMounted(async () => {
     <AppNav />
 
     <section class="mx-auto max-w-[1500px] px-3 py-6 sm:px-5 lg:px-6 lg:py-8">
-      <div class="mb-5 flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
-        <div>
-          <router-link to="/workspace" class="text-xs font-semibold text-slate-600 hover:text-indigo-700">← 返回联盟中心</router-link>
-          <h1 class="mt-2 text-2xl font-bold tracking-tight text-slate-950 md:text-3xl">商务报价</h1>
-          <p class="mt-2 text-sm text-slate-600">
-            内部工作台 · 报价管理、阶梯定价、多轮议价、利润测算、导出与客户历史沉淀。
-          </p>
-        </div>
-        <span class="inline-flex w-fit items-center rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">
-          仅管理员可见
-        </span>
+      <AdminConsoleNav class="mb-5" />
+      <div class="mb-5">
+        <h1 class="text-2xl font-bold tracking-tight text-slate-950 md:text-3xl">商务报价</h1>
+        <p class="mt-2 text-sm text-slate-600">
+          报价管理、阶梯定价、多轮议价、利润测算、导出与客户历史沉淀。
+        </p>
       </div>
 
       <div v-if="authLoading || !initialized" class="rounded-2xl border border-indigo-100 bg-white p-6 text-sm text-slate-600">
         正在验证账号权限并加载商务报价…
-      </div>
-
-      <div v-else-if="!isAdmin" class="rounded-2xl border border-amber-200 bg-amber-50 p-5 md:p-6">
-        <h2 class="mb-2 text-lg font-semibold text-amber-950">{{ AUTH_COPY.adminAccessDeniedTitle }}</h2>
-        <p class="mb-3 text-sm text-amber-800">{{ AUTH_COPY.adminAccessDeniedBody }}</p>
-        <router-link to="/workspace" class="inline-flex h-10 items-center rounded-lg bg-amber-700 px-4 text-sm font-semibold text-white hover:bg-amber-800">
-          返回联盟中心
-        </router-link>
       </div>
 
       <div v-else-if="!settlementDevice" class="rounded-2xl border border-amber-200 bg-white p-5 md:p-6">
@@ -104,20 +91,13 @@ onMounted(async () => {
           >
             {{ isSettingUpDevice ? '正在启用…' : '启用金额查看' }}
           </button>
-          <router-link to="/tob/internal" class="inline-flex h-10 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">
-            前往数据台账
+          <router-link to="/admin/ledger" class="inline-flex h-10 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            前往站长数据台账
           </router-link>
         </div>
       </div>
 
-      <template v-else>
-        <div class="mb-3 flex flex-wrap gap-2">
-          <router-link to="/tob/internal" class="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-            数据台账
-          </router-link>
-        </div>
-        <QuoteDesk :key="settlementDevice.kid" :device="settlementDevice" />
-      </template>
+      <QuoteDesk v-else :key="settlementDevice.kid" :device="settlementDevice" />
     </section>
   </div>
 </template>

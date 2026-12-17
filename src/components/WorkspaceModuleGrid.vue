@@ -1,29 +1,39 @@
 <script setup>
+import { computed } from 'vue'
+import { useAuth } from '../composables/useAuth.js'
 import { WORKSPACE_CTA, WORKSPACE_SECTIONS } from '../data/workspaceRegistry.js'
 
 defineProps({
   compact: { type: Boolean, default: false }
 })
 
-const VISIBILITY_META = {
-  public: { label: '公开可见', className: 'bg-slate-100 text-slate-600' },
-  internal: { label: '内部成员及以上', className: 'bg-sky-50 text-sky-700' },
-  admin: { label: '仅管理员', className: 'bg-rose-50 text-rose-700' }
+const { role, isAuthenticated } = useAuth()
+const ROLE_RANK = { member: 0, internal: 1, manager: 2, admin: 3 }
+
+function canSeeModule(module) {
+  if (!module.minRole || module.minRole === 'member') return true
+  if (!isAuthenticated.value) return false
+  return (ROLE_RANK[role.value] ?? 0) >= (ROLE_RANK[module.minRole] ?? 0)
 }
+
+const visibleSections = computed(() => (
+  WORKSPACE_SECTIONS
+    .map((section) => ({
+      ...section,
+      modules: section.modules.filter(canSeeModule)
+    }))
+    .filter((section) => section.modules.length > 0)
+))
 
 function moduleCta(module) {
   return module.external ? WORKSPACE_CTA.open : WORKSPACE_CTA.enter
-}
-
-function visibilityMeta(module) {
-  return VISIBILITY_META[module.visibility] || VISIBILITY_META.public
 }
 </script>
 
 <template>
   <div class="space-y-12">
     <section
-      v-for="section in WORKSPACE_SECTIONS"
+      v-for="section in visibleSections"
       :key="section.id"
       :aria-labelledby="`workspace-section-${section.id}`"
     >
@@ -63,12 +73,6 @@ function visibilityMeta(module) {
                 >
                   <span>{{ module.tag }}</span>
                 </span>
-                <span
-                  class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold"
-                  :class="visibilityMeta(module).className"
-                >
-                  {{ visibilityMeta(module).label }}
-                </span>
               </div>
             </div>
 
@@ -102,12 +106,6 @@ function visibilityMeta(module) {
                   :class="module.theme.tag"
                 >
                   <span>{{ module.tag }}</span>
-                </span>
-                <span
-                  class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold"
-                  :class="visibilityMeta(module).className"
-                >
-                  {{ visibilityMeta(module).label }}
                 </span>
               </div>
             </div>

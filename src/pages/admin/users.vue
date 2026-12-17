@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
+import AdminConsoleNav from '../../components/AdminConsoleNav.vue'
 import { useAuth } from '../../composables/useAuth.js'
-import { AUTH_COPY } from '../../utils/authMessages.js'
 import { showToast } from '../../utils/toast.js'
 import {
   explainInternalDataError,
@@ -129,26 +129,14 @@ watch(
     <AppNav />
 
     <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
-      <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div class="max-w-3xl">
-          <router-link
-            to="/workspace"
-            class="inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-indigo-700"
-          >
-            ← 返回联盟中心
-          </router-link>
-          <h1 class="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
-            用户管理
-          </h1>
-          <p class="mt-3 text-base leading-7 text-slate-600">
-            查看注册用户并分配角色：普通成员、内部成员（可读内部数据）、普通管理员（维护台账但看不到结算金额）、管理员（可管理全部数据并解密结算）。
-          </p>
-        </div>
-        <span
-          class="inline-flex w-fit items-center rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-800"
-        >
-          仅管理员
-        </span>
+      <AdminConsoleNav class="mb-8" />
+      <div class="max-w-3xl">
+        <h1 class="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+          用户管理
+        </h1>
+        <p class="mt-3 text-base leading-7 text-slate-600">
+          查看注册用户并管理成员角色与访问范围。
+        </p>
       </div>
 
       <div
@@ -156,22 +144,6 @@ watch(
         class="mt-8 rounded-2xl border border-indigo-100 bg-white p-6 text-sm text-slate-600"
       >
         正在验证账号权限...
-      </div>
-
-      <div
-        v-else-if="!isAdmin"
-        class="mt-8 rounded-2xl border border-indigo-200 bg-indigo-50 p-5 md:p-6"
-      >
-        <h2 class="mb-2 text-lg font-semibold text-indigo-950">{{ AUTH_COPY.adminAccessDeniedTitle }}</h2>
-        <p class="mb-3 text-sm text-indigo-800">
-          {{ AUTH_COPY.adminAccessDeniedBody }}
-        </p>
-        <router-link
-          to="/workspace"
-          class="inline-flex h-10 items-center rounded-lg bg-indigo-700 px-4 text-sm font-semibold text-white hover:bg-indigo-800"
-        >
-          返回联盟中心
-        </router-link>
       </div>
 
       <template v-else>

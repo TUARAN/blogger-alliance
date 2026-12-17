@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import AdminConsoleNav from '../../../components/AdminConsoleNav.vue'
 import { useAuth } from '../../../composables/useAuth.js'
-import { AUTH_COPY } from '../../../utils/authMessages.js'
 import { showToast } from '../../../utils/toast.js'
 import {
   CLOUD_PROMO_CONTACT,
@@ -236,26 +236,17 @@ function statusClass(status) {
     <AppNav />
 
     <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <AdminConsoleNav class="mb-8" />
+
       <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div class="max-w-3xl">
-          <router-link
-            to="/workspace"
-            class="inline-flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-orange-700"
-          >
-            ← 返回联盟中心
-          </router-link>
-          <h1 class="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
+          <h1 class="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
             云服务自推广
           </h1>
           <p class="mt-3 text-base leading-7 text-slate-600">
             阿里云落地页推广中控台：素材、模版、选题与分发回流的统一入口。可执行操作前置，规划项收进"路线图"。
           </p>
         </div>
-        <span
-          class="inline-flex w-fit items-center rounded-full border border-orange-200 bg-orange-50 px-3 py-1 text-xs font-semibold text-orange-800"
-        >
-          仅管理员
-        </span>
       </div>
 
       <div
@@ -263,22 +254,6 @@ function statusClass(status) {
         class="mt-8 rounded-2xl border border-orange-100 bg-white p-6 text-sm text-slate-600"
       >
         正在验证账号权限...
-      </div>
-
-      <div
-        v-else-if="!isAdmin"
-        class="mt-8 rounded-2xl border border-orange-200 bg-orange-50 p-5 md:p-6"
-      >
-        <h2 class="text-lg font-semibold text-orange-950 mb-2">{{ AUTH_COPY.adminAccessDeniedTitle }}</h2>
-        <p class="text-sm text-orange-800 mb-3">
-          {{ AUTH_COPY.adminAccessDeniedBody }}
-        </p>
-        <router-link
-          to="/workspace"
-          class="inline-flex h-10 items-center rounded-lg bg-orange-700 px-4 text-sm font-semibold text-white hover:bg-orange-800"
-        >
-          返回联盟中心
-        </router-link>
       </div>
 
       <template v-else>

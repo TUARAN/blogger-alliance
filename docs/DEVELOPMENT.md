@@ -62,7 +62,7 @@ npm run metrics:collect -- --input ./links.tsv
 - 台账、报告与年报权威源：`data/ledger/`（详见 `data/ledger/README.md`）
 - 同步 / 校验 / 加密脚本：`scripts/ledger-sync.mjs`、`scripts/ledger-validate.mjs`、`scripts/ledger-encrypt.mjs`
 - 提交门禁：`.github/workflows/ledger-validate.yml`（PR 与 `main` 会跑 `npm run ledger:validate`）
-- 台账只读展示页：`src/pages/tob/internal.vue`
+- 内部台账只读页：`src/pages/tob/internal.vue`；站长后台台账页：`src/pages/admin/ledger.vue`
 
 ### 1) 初始化 Supabase 表结构
 
@@ -207,15 +207,14 @@ npm run ledger:validate
 npm run ledger:sync
 ```
 
-页面 `/tob/internal` 现为**只读展示**：
+内部台账页 `/tob/internal` 现为**只读展示**，`internal` / `manager` 看进度等公开字段；`admin` 访问 `/tob/internal` 会自动转到站长后台 `/admin/ledger`。
 
-- `internal` / `manager` 看进度等公开字段；
-- 只有 `admin`(owner) 能从 Worker 取得结算密文；浏览器使用 IndexedDB 中不可导出的设备私钥自动在本地解密。
+站长后台（`/admin`）统一收纳 `数据台账 / 运营支撑`、`商务报价`、`用户管理`、`云服务自推广`，路由守卫只允许 `admin` 进入；只有 `admin` 能从 Worker 取得结算密文，浏览器使用 IndexedDB 中不可导出的设备私钥自动在本地解密。
 - 新设备先导出公钥，再由旧受信任设备生成轮换包；`npm run ledger:device -- apply-rewrap --file=<包>` 只追加包装密钥，不触碰结算正文密文。
 
 用户角色管理（仅管理员）：
 
-- 路径：`/workspace/users`（工作台 → 内部板块 → 用户管理）
+- 路径：`/admin/users`（站长后台 → 用户管理；旧路径 `/workspace/users` 自动跳转）
 - 角色：`member`（公开站点）/ `internal`（只读台账）/ `manager`（普通管理员，维护台账但看不到金额）/ `admin`（owner，可解密金额并管理全部）
 - 实现：`GET /api/internal/admin/users`、`PUT /api/internal/admin/users/:id/role`（Worker 校验 admin 后用 service role 写 `profiles`）
 
@@ -269,7 +268,7 @@ npm run ledger:validate && npm run ledger:sync
 - `updated_at`：维护时间
 
 页面 `/annual-report-2025` 在 Supabase 内部成员登录态有效时读取年度总览。
-年度总览的权威源是 `data/ledger/annual-reports/<year>.json`，`/tob/internal` 为只读展示，不再内嵌编辑器。
+年度总览的权威源是 `data/ledger/annual-reports/<year>.json`，`/tob/internal` 为内部只读展示，不再内嵌编辑器。
 
 报告表 `promotion_reports` 主要字段：
 
@@ -291,7 +290,7 @@ npm run ledger:validate && npm run ledger:sync
 
 ### 8) 商务报价与议价管理
 
-站长工作台入口：`/workspace` →「商务报价」，或直接访问 `/tob/quotes`；数据台账页的「商务报价」标签也可打开同一组件。页面仅 `admin`(owner) 可用。
+站长工作台入口：`/workspace` →「站长后台」→「商务报价」，或直接访问 `/admin/quotes`（旧 `/tob/quotes` 自动跳转）。站长后台所有页面仅 `admin`(owner) 可用，路由守卫统一拦截；入口按角色过滤，页面内部不再混用多角色视图。
 
 上线前需执行新迁移：
 

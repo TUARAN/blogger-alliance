@@ -11,7 +11,7 @@ defineProps({
 })
 
 const router = useRouter()
-const { isAuthenticated, displayName, signOut, loading, isSupabaseConfigured } = useAuth()
+const { isAuthenticated, isAdmin, displayName, signOut, loading, isSupabaseConfigured } = useAuth()
 const menuOpen = ref(false)
 
 async function handleSignOut() {
@@ -56,6 +56,14 @@ async function handleSignOut() {
         >
           联盟中心
         </router-link>
+        <router-link
+          v-if="isAdmin"
+          to="/admin"
+          class="block px-4 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50"
+          @click="menuOpen = false"
+        >
+          站长后台
+        </router-link>
         <button
           type="button"
           class="block w-full px-4 py-2 text-left text-sm text-slate-700 hover:bg-slate-50"
@@ -73,6 +81,13 @@ async function handleSignOut() {
         class="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-slate-700 hover:bg-slate-50"
       >
         账号中心
+      </router-link>
+      <router-link
+        v-if="isAdmin"
+        to="/admin"
+        class="flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold text-indigo-700 hover:bg-indigo-50"
+      >
+        站长后台
       </router-link>
       <button
         type="button"

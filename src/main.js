@@ -3,17 +3,17 @@ import { createRouter, createWebHistory } from 'vue-router'
 import App from './App.vue'
 import AppNav from './components/AppNav.vue'
 import AuthNavActions from './components/AuthNavActions.vue'
-import { useAuth } from './composables/useAuth.js'
+import { useAuth, hasMinimumRole } from './composables/useAuth.js'
 import { CLOUDCOST_PATH, isCloudCostHost } from './utils/cloudcostHost.js'
 import './style.css'
 
 /**
  * 路由权限策略：
  * - meta.requires = 'auth'     → 仅需登录
- * - meta.requires = 'internal' → 登录后由目标页校验内部权限
- * - meta.requires = 'admin'    → 登录后由目标页校验管理员权限
+ * - meta.requires = 'internal' → 仅内部成员、普通管理员与站长可进入
+ * - meta.requires = 'admin'    → 仅站长可进入
  * - meta.guestOnly = true      → 已登录用户自动跳转工作台
- * 新增受限路由时只需在路由定义里加 meta.requires，无需再维护单独的前缀表。
+ * 权限在路由入口统一拦截；页面内部不再叠加角色判断。
  */
 
 // 路由配置
@@ -34,12 +34,35 @@ const routes = [
   },
   {
     path: '/tob/quotes',
-    component: () => import('./pages/tob/quotes.vue'),
-    meta: { requires: 'admin' }
+    redirect: '/admin/quotes'
   },
   {
     path: '/workspace/quotes',
-    redirect: '/tob/quotes'
+    redirect: '/admin/quotes'
+  },
+  {
+    path: '/admin',
+    redirect: '/admin/ledger'
+  },
+  {
+    path: '/admin/ledger',
+    component: () => import('./pages/admin/ledger.vue'),
+    meta: { requires: 'admin' }
+  },
+  {
+    path: '/admin/quotes',
+    component: () => import('./pages/admin/quotes.vue'),
+    meta: { requires: 'admin' }
+  },
+  {
+    path: '/admin/users',
+    component: () => import('./pages/admin/users.vue'),
+    meta: { requires: 'admin' }
+  },
+  {
+    path: '/admin/cloud-promo',
+    component: () => import('./pages/admin/cloud-promo/index.vue'),
+    meta: { requires: 'admin' }
   },
   {
     path: '/tob/deals',
@@ -74,18 +97,16 @@ const routes = [
   { path: '/workspace/changelog', component: () => import('./pages/workspace/changelog.vue') },
   {
     path: '/workspace/internal-data-admin',
-    redirect: (to) => ({ path: '/tob/internal', query: { ...to.query, tab: 'admin' } })
+    redirect: '/admin/ledger'
   },
   { path: '/workspace/web-llm', component: () => import('./pages/workspace/web-llm/index.vue') },
   {
     path: '/workspace/users',
-    component: () => import('./pages/workspace/users.vue'),
-    meta: { requires: 'admin' }
+    redirect: '/admin/users'
   },
   {
     path: '/workspace/cloud-promo',
-    component: () => import('./pages/workspace/cloud-promo/index.vue'),
-    meta: { requires: 'admin' }
+    redirect: '/admin/cloud-promo'
   },
   { path: '/auth/login', component: () => import('./pages/auth/login.vue'), meta: { guestOnly: true } },
   { path: '/auth/register', component: () => import('./pages/auth/register.vue'), meta: { guestOnly: true } },
@@ -158,7 +179,7 @@ router.beforeEach(async (to) => {
     return true
   }
 
-  const { initAuth, isAuthenticated, isSupabaseConfigured } = useAuth()
+  const { initAuth, isAuthenticated, isSupabaseConfigured, role } = useAuth()
   await initAuth()
 
   if (!isSupabaseConfigured.value) {
@@ -174,6 +195,18 @@ router.beforeEach(async (to) => {
         query: { redirect: to.fullPath }
       }
     }
+
+    if (requires === 'admin' && !hasMinimumRole(role.value, 'admin')) {
+      return { path: '/workspace' }
+    }
+
+    if (requires === 'internal' && !hasMinimumRole(role.value, 'internal')) {
+      return { path: '/workspace' }
+    }
+  }
+
+  if (to.path === '/tob/internal' && hasMinimumRole(role.value, 'admin')) {
+    return { path: '/admin/ledger', query: to.query }
   }
 
   if (to.meta.guestOnly && isAuthenticated.value) {
