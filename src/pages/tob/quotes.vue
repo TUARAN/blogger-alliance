@@ -92,8 +92,7 @@ onMounted(async () => {
       <div v-else-if="!settlementDevice" class="rounded-2xl border border-amber-200 bg-white p-5 md:p-6">
         <h2 class="text-lg font-bold text-slate-900">需要启用本设备密钥</h2>
         <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-          报价与采购成本在浏览器端用站长设备公钥加密，只有持有本机不可导出私钥的受信任设备才能解密查看。
-          启用后会下载一份设备公钥，请按 data/ledger 规范登记到设备清单。
+          报价与采购成本仅管理员可见，并会自动加密同步到云端。
         </p>
         <p v-if="deviceError" class="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-800">{{ deviceError }}</p>
         <div class="mt-4 flex flex-wrap gap-2">
@@ -113,9 +112,6 @@ onMounted(async () => {
 
       <template v-else>
         <div class="mb-3 flex flex-wrap gap-2">
-          <button type="button" class="inline-flex h-9 items-center rounded-lg border border-indigo-200 bg-indigo-50 px-3 text-xs font-semibold text-indigo-700 hover:bg-indigo-100" @click="downloadSettlementPublicKey">
-            导出当前设备公钥
-          </button>
           <router-link to="/tob/internal" class="inline-flex h-9 items-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50">
             数据台账
           </router-link>

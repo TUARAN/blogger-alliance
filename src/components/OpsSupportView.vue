@@ -120,7 +120,7 @@
       <div v-if="!plainSummary" class="mt-5 rounded-xl border border-dashed border-amber-300 bg-white/70 px-4 py-5">
         <p class="text-sm font-semibold text-amber-900">🔒 半年结算已加密</p>
         <p class="mt-2 text-sm leading-6 text-amber-800">
-          只有持有已授权设备私钥的 owner 能查看金额与分配明细。请先在台账页启用或授权本设备。
+          当前设备尚未同步金额访问权限，金额与分配明细暂不可见。
         </p>
       </div>
 

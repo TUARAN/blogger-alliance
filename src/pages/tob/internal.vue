@@ -7,7 +7,7 @@
         <div>
           <h1 class="text-2xl md:text-3xl font-bold text-gray-900">数据台账</h1>
           <p class="mt-2 text-sm md:text-base text-gray-600">
-            合作进度、数据报告与年度总览统一查看。数据由本地 <code class="px-1 rounded bg-white/70">data/ledger</code> 维护后同步，此处只读。
+            合作进度、数据报告与年度总览统一查看。
           </p>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -63,37 +63,6 @@
 
       <!-- Unified ledger -->
       <template v-else-if="isUnlocked">
-        <section v-if="isAdmin" class="mb-5 rounded-2xl border border-amber-200 bg-white p-5 shadow-sm" aria-labelledby="ledger-guide-title">
-          <h2 id="ledger-guide-title" class="text-base font-bold text-slate-900">站长说明 · 合作台账如何更新</h2>
-          <p class="mt-2 text-sm leading-6 text-slate-700">
-            Git 跟踪的 <code class="rounded bg-slate-100 px-1">data/ledger/deals/&lt;id&gt;.json</code> 是合作记录的权威源。
-            修改文件后先运行 <code class="rounded bg-slate-100 px-1">npm run ledger:validate</code>，再运行
-            <code class="rounded bg-slate-100 px-1">npm run ledger:sync</code> 全量同步到 Supabase；网站只读展示。
-            请勿直接在网页或数据库里修改合作记录。
-          </p>
-          <ul class="mt-3 list-disc space-y-1 pl-5 text-sm leading-6 text-slate-700">
-            <li>合作记录和热力图只记录合作活动；成交、支出和运营支撑金额在站长的「运营支撑」中单独查看。金额保存在 <code class="rounded bg-slate-100 px-1">settlement</code> 密文中。</li>
-            <li>普通成员无权进入台账；内部成员和普通管理员可看非私有合作、报告及热力图，但看不到金额或运营支撑。普通管理员目前在本页的可见范围与内部成员相同。</li>
-            <li>只有站长可进入「运营支撑」并取得结算密文；<code class="rounded bg-slate-100 px-1">ownerOnly</code> 私有合作对其他角色隐藏整条记录。站长还需本浏览器持有对应私钥才能解密。</li>
-            <li>热力图按合作记录的 <code class="rounded bg-slate-100 px-1">updatedAt</code> 和数据报告的发布日期计数，每条合作只按记录日期贡献一次动态。</li>
-          </ul>
-          <p v-if="isAdmin" class="mt-3 text-xs leading-5 text-slate-500">
-            台账版本 2026-10-14 · 已于 2026-10-14 16:07（北京时间）同步：22 条合作，其中 16 条结算密文；旧设备已撤销，无法恢复的旧半年汇总已移除。活动与金额分开展示：合作记录和热力图只反映活动，站长「运营支撑」查看金额。
-          </p>
-          <div class="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950">
-            <p class="font-semibold">站长登录后，仍需当前浏览器持有对应的设备私钥才能看到金额和私有详情。</p>
-            <p v-if="!settlementDevice" class="mt-1">
-              当前浏览器没有设备私钥。点击下方「启用本设备」会生成新密钥并下载公钥；还需登记公钥，并将已知结算重新加密或由仍可解密的旧设备授权，才能查看旧记录。GitHub 登录本身不能恢复丢失的私钥。
-            </p>
-            <p v-else-if="unauthorizedSettlementCount" class="mt-1">
-              当前浏览器有设备私钥，但 {{ unauthorizedSettlementCount }} 条密文尚未授权给本设备。请导出下方的设备公钥，完成设备授权或用原始结算资料重新加密并同步。
-            </p>
-            <p v-else class="mt-1">
-              当前浏览器已有设备私钥；已授权的详情会在下方自动解密。请保留此浏览器的站点数据，避免私钥丢失。
-            </p>
-          </div>
-        </section>
-
         <div class="mb-5 inline-flex flex-wrap rounded-xl border border-indigo-100 bg-white p-1 shadow-sm" aria-label="台账查看模式">
           <button
             type="button"
@@ -210,42 +179,42 @@
               :disabled="isSettingUpDevice"
               @click="setupSettlementDevice"
             >
-              {{ isSettingUpDevice ? '正在生成密钥...' : '🔐 启用本设备' }}
+              {{ isSettingUpDevice ? '正在启用...' : '启用本机查看' }}
             </button>
-            <button
-              v-if="isAdmin && settlementDevice"
-              class="h-9 px-4 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 text-sm font-semibold hover:bg-amber-100"
-              @click="downloadSettlementPublicKey"
-            >
-              导出设备公钥
-            </button>
-            <button
-              v-if="isAdmin && settlementDevice"
-              class="h-9 px-4 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-700 text-sm font-semibold hover:bg-indigo-100 disabled:opacity-60"
-              :disabled="isRewrappingDevice"
-              @click="chooseRewrapPublicKey"
-            >
-              {{ isRewrappingDevice ? '正在生成轮换包...' : '授权新设备' }}
-            </button>
-            <input
-              ref="rewrapFileInput"
-              type="file"
-              accept="application/json,.json"
-              class="hidden"
-              @change="handleRewrapPublicKey"
-            >
             <span v-if="isAdmin && settlementDevice" class="inline-flex items-center h-9 px-3 rounded-lg bg-emerald-50 text-xs text-emerald-700">
-              🔓 本机自动解密 {{ settlementMap.size }} 条
+              已同步金额 {{ settlementMap.size }} 条
             </span>
-            <span v-if="isAdmin && legacySettlementCount" class="inline-flex items-center h-9 px-3 rounded-lg bg-amber-50 text-xs text-amber-700">
-              {{ legacySettlementCount }} 条旧密文待一次性迁移
-            </span>
-            <span v-if="isAdmin && unauthorizedSettlementCount" class="inline-flex items-center h-9 px-3 rounded-lg bg-red-50 text-xs text-red-700">
-              {{ unauthorizedSettlementCount }} 条未授权给本设备
+            <span v-if="isAdmin && unauthorizedSettlementCount" class="inline-flex items-center h-9 px-3 rounded-lg bg-slate-100 text-xs text-slate-500">
+              {{ unauthorizedSettlementCount }} 条历史金额待同步
             </span>
             <span v-if="!isAdmin" class="inline-flex items-center h-9 px-3 rounded-lg bg-slate-100 text-xs text-slate-500">
-              🔒 结算金额仅 owner 可解密查看
+              🔒 金额仅管理员可见
             </span>
+            <details v-if="isAdmin && settlementDevice" class="inline-block">
+              <summary class="inline-flex h-9 cursor-pointer items-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 hover:bg-slate-50">设备管理</summary>
+              <div class="mt-2 flex flex-wrap gap-2 rounded-lg border border-slate-200 bg-white p-2">
+                <button
+                  class="h-8 rounded-lg border border-slate-200 px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  @click="downloadSettlementPublicKey"
+                >
+                  导出本机凭证
+                </button>
+                <button
+                  class="h-8 rounded-lg border border-slate-200 px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                  :disabled="isRewrappingDevice"
+                  @click="chooseRewrapPublicKey"
+                >
+                  {{ isRewrappingDevice ? '处理中...' : '新增受信任设备' }}
+                </button>
+                <input
+                  ref="rewrapFileInput"
+                  type="file"
+                  accept="application/json,.json"
+                  class="hidden"
+                  @change="handleRewrapPublicKey"
+                >
+              </div>
+            </details>
             <button
               class="h-9 px-3 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50"
               @click="copyAsTable"
@@ -816,7 +785,7 @@ async function setupSettlementDevice() {
     )
     downloadSettlementPublicKey()
     await decryptSettlementForCurrentDevice()
-    setToolbarMessage('本设备私钥已生成。请登记刚下载的公钥，再为已有密文授权或用原始结算资料重新加密。')
+    setToolbarMessage('当前设备已启用金额查看。')
   } catch {
     setToolbarMessage('设备密钥生成失败，请使用最新版浏览器重试。', true)
   } finally {
@@ -876,9 +845,9 @@ async function handleRewrapPublicKey(event) {
       settlements,
       summarySettlements
     })
-    setToolbarMessage(`已生成新设备轮换包（${count} 条密文）。请在仓库运行 ledger:device apply-rewrap。`)
+    setToolbarMessage(`已导出新设备授权凭证（${count} 条记录）。`)
   } catch {
-    setToolbarMessage('新设备授权失败，请确认选择的是台账页导出的设备公钥。', true)
+    setToolbarMessage('新设备授权失败，请确认选择的文件正确。', true)
   } finally {
     isRewrappingDevice.value = false
     if (event.target) event.target.value = ''

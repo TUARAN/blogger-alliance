@@ -615,7 +615,7 @@ async function copyLedgerDraft() {
   try {
     const text = JSON.stringify(buildLedgerDraft(draft.value, null), null, 2)
     await navigator.clipboard.writeText(text)
-    notify('已复制台账公开字段草稿（不含任何金额，settlement 为 null）。正式台账仍需按 data/ledger 规范提交。')
+    notify('已复制台账公开字段草稿（不含金额），可用于后续归档。')
   } catch (error) {
     notify(`复制失败：${error.message || '请检查剪贴板权限。'}`, true)
   }
@@ -639,7 +639,7 @@ function closePreview() {
             <span class="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">{{ statusLabel }}</span>
             <span v-if="statusCode === 'expired'" class="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700">已过有效期</span>
           </div>
-          <p class="mt-1 text-xs text-slate-500">仅站长可见 · 所有商务金额与内部备注在浏览器加密后同步；保存后跨设备需已登记设备公钥授权。</p>
+          <p class="mt-1 text-xs text-slate-500">仅管理员可见 · 商务金额与内部备注会自动加密同步。</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" class="btn" :disabled="working" @click="duplicateAction">复制为新一期</button>
@@ -1038,7 +1038,7 @@ function closePreview() {
             <button type="button" class="btn btn-primary" @click="copyWechat">复制微信商务话术</button>
             <button type="button" class="btn" @click="copyLedgerDraft">复制台账公开字段草稿</button>
           </div>
-          <p class="mt-2 text-[11px] leading-5 text-slate-500">正式合作台账仍以 Git 的 data/ledger 为唯一权威源；成交后请复制公开字段草稿、补全编码并执行 ledger:validate 与 ledger:sync，不在网页直接修改台账。</p>
+          <p class="mt-2 text-[11px] leading-5 text-slate-500">正式合作台账由联盟统一归档；成交后可复制公开字段草稿用于后续整理。</p>
         </section>
 
         <QuoteRoundHistory :record="draft" />

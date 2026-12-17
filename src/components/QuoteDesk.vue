@@ -479,7 +479,7 @@ onMounted(() => {
           <h2 class="mt-2 text-2xl font-bold text-slate-900">商务报价与议价管理</h2>
           <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
             管理对外报价、内部采购价与最终成交价，自动测算利润空间、保存多轮议价快照并沉淀同品牌历史合作。
-            所有业务数据在浏览器用站长设备公钥加密后同步到 Supabase，普通管理员与成员不可见。
+            仅管理员可见，数据自动加密同步。
           </p>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -491,17 +491,17 @@ onMounted(() => {
 
       <div class="mt-3 flex flex-wrap gap-2 text-[11px]">
         <span class="rounded-full bg-slate-100 px-2.5 py-1 text-slate-600">
-          当前设备：{{ props.device.kid.slice(0, 18) }}… · 已登记设备 {{ activeDeviceCount }} 台
+          已启用金额访问的设备：{{ activeDeviceCount }} 台
         </span>
         <span v-if="!registeredDevice" class="rounded-full bg-amber-100 px-2.5 py-1 font-semibold text-amber-800">
-          当前设备公钥尚未登记到 data/ledger/keys/devices.json，请先运行 ledger:device add 并重新构建后刷新授权
+          当前设备尚未完成同步授权
         </span>
       </div>
 
       <p v-if="message" class="mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs leading-6 text-emerald-800" role="status">{{ message }}</p>
       <p v-if="loadError" class="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs leading-6 text-rose-800" role="alert">{{ loadError }}</p>
       <p v-if="unauthorized.length" class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-6 text-amber-900">
-        本设备尚未获得 {{ unauthorized.length }} 份报价密文的解密授权。请在原已授权设备上使用「刷新设备授权」，或确认设备公钥已登记并重新加密。
+        有 {{ unauthorized.length }} 份历史报价暂未同步到本机，可在常用授权设备上刷新后查看。
       </p>
     </div>
 
