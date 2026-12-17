@@ -184,3 +184,20 @@ export async function rewrapDealsSettlementForDevice(deals, currentDevice, targe
   }
   return settlements
 }
+
+// 只用于本机报价草稿。正式台账仍由 ledger:encrypt 生成。
+export async function sealQuoteBook(book, device) {
+  const key = crypto.getRandomValues(new Uint8Array(32))
+  const iv = crypto.getRandomValues(new Uint8Array(12))
+  const aes = await crypto.subtle.importKey('raw', key, 'AES-GCM', false, ['encrypt'])
+  const rsa = await crypto.subtle.importKey('jwk', device.publicKeyJwk,
+    { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt'])
+  const wrapped = await crypto.subtle.encrypt('RSA-OAEP', rsa, key)
+  const data = new TextEncoder().encode(JSON.stringify(book))
+  const bytes = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, aes, data))
+  return {
+    v: DEVICE_ENVELOPE_VERSION, alg: EXPECTED_ALG, iv: bytesToBase64(iv),
+    ct: bytesToBase64(bytes.slice(0, -16)), tag: bytesToBase64(bytes.slice(-16)),
+    recipients: [{ kid: device.kid, alg: EXPECTED_WRAP_ALG, ek: bytesToBase64(wrapped) }]
+  }
+}

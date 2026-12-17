@@ -94,7 +94,7 @@
           </div>
         </section>
 
-        <div class="mb-5 inline-flex rounded-xl border border-indigo-100 bg-white p-1 shadow-sm" aria-label="台账查看模式">
+        <div class="mb-5 inline-flex flex-wrap rounded-xl border border-indigo-100 bg-white p-1 shadow-sm" aria-label="台账查看模式">
           <button
             type="button"
             class="min-h-10 rounded-lg px-4 text-sm font-semibold transition-colors"
@@ -112,6 +112,9 @@
           >
             运营支撑
           </button>
+          <button v-if="isAdmin" type="button" class="min-h-10 rounded-lg px-4 text-sm font-semibold"
+            :class="activeLedgerView === 'quotes' ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-50'"
+            @click="activeLedgerView = 'quotes'">报价与议价</button>
         </div>
 
         <template v-if="activeLedgerView === 'progress'">
@@ -407,13 +410,18 @@
           </div>
         </template>
 
+        <p v-else-if="isAdmin && activeLedgerView === 'quotes' && (!settlementDevice || settlementDevice.userId !== user?.id)" class="rounded-xl bg-white p-5">
+          请先在「活动进度」中启用本设备，再回来管理报价。
+        </p>
         <OpsSupportView
-          v-else-if="isAdmin"
+          v-else-if="isAdmin && activeLedgerView === 'ops'"
           :summaries="opsSupportSummaries"
           :summary-map="opsSummaryMap"
           :deals="deals"
           :settlement-map="settlementMap"
         />
+        <QuoteDesk v-if="isAdmin && settlementDevice && settlementDevice.userId === user?.id"
+          v-show="activeLedgerView === 'quotes'" :key="settlementDevice.kid" :device="settlementDevice" />
       </template>
     </section>
 
@@ -562,6 +570,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue'
 import AppNav from '../../components/AppNav.vue'
 import LedgerActivityHeatmap from '../../components/LedgerActivityHeatmap.vue'
+import QuoteDesk from '../../components/QuoteDesk.vue'
 import OpsSupportView from '../../components/OpsSupportView.vue'
 import { useAuth } from '../../composables/useAuth.js'
 import { AUTH_COPY } from '../../utils/authMessages.js'
