@@ -173,48 +173,7 @@
 
           <div class="mt-4 flex flex-wrap items-center gap-2">
             <!-- 结算设备密钥：仅 owner(admin) 可初始化与自动解密 -->
-            <button
-              v-if="isAdmin && !settlementDevice"
-              class="h-9 px-4 rounded-lg bg-amber-600 text-white text-sm font-semibold hover:bg-amber-700"
-              :disabled="isSettingUpDevice"
-              @click="setupSettlementDevice"
-            >
-              {{ isSettingUpDevice ? '正在启用...' : '启用本机查看' }}
-            </button>
-            <span v-if="isAdmin && settlementDevice" class="inline-flex items-center h-9 px-3 rounded-lg bg-emerald-50 text-xs text-emerald-700">
-              已同步金额 {{ settlementMap.size }} 条
-            </span>
-            <span v-if="isAdmin && unauthorizedSettlementCount" class="inline-flex items-center h-9 px-3 rounded-lg bg-slate-100 text-xs text-slate-500">
-              {{ unauthorizedSettlementCount }} 条历史金额待同步
-            </span>
-            <span v-if="!isAdmin" class="inline-flex items-center h-9 px-3 rounded-lg bg-slate-100 text-xs text-slate-500">
-              🔒 金额仅管理员可见
-            </span>
-            <details v-if="isAdmin && settlementDevice" class="inline-block">
-              <summary class="inline-flex h-9 cursor-pointer items-center rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 hover:bg-slate-50">设备管理</summary>
-              <div class="mt-2 flex flex-wrap gap-2 rounded-lg border border-slate-200 bg-white p-2">
-                <button
-                  class="h-8 rounded-lg border border-slate-200 px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                  @click="downloadSettlementPublicKey"
-                >
-                  导出本机凭证
-                </button>
-                <button
-                  class="h-8 rounded-lg border border-slate-200 px-2.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
-                  :disabled="isRewrappingDevice"
-                  @click="chooseRewrapPublicKey"
-                >
-                  {{ isRewrappingDevice ? '处理中...' : '新增受信任设备' }}
-                </button>
-                <input
-                  ref="rewrapFileInput"
-                  type="file"
-                  accept="application/json,.json"
-                  class="hidden"
-                  @change="handleRewrapPublicKey"
-                >
-              </div>
-            </details>
+
             <button
               class="h-9 px-3 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50"
               @click="copyAsTable"
@@ -283,11 +242,8 @@
                         {{ deal.progress || '—' }}
                       </span>
                       <p v-if="deal.remark" class="mt-1 text-xs text-slate-500 leading-5">{{ deal.remark }}</p>
-                      <div v-if="isAdmin && deal.ownerOnly" class="mt-2 text-xs leading-5 text-amber-900">
-                        <p v-if="settlementMap.has(deal.id) && settlementMap.get(deal.id).activity" class="whitespace-pre-line">
-                          {{ settlementMap.get(deal.id).activity }}
-                        </p>
-                        <p v-else>🔒 当前浏览器尚未解密此条详情，请查看页面顶部的站长说明。</p>
+                      <div v-if="isAdmin && deal.ownerOnly && settlementMap.get(deal.id)?.activity" class="mt-2 text-xs leading-5 text-amber-900">
+                        <p class="whitespace-pre-line">{{ settlementMap.get(deal.id).activity }}</p>
                       </div>
                     </td>
                     <td class="px-3 py-3 align-top text-slate-600 whitespace-nowrap">{{ deal.referrer || '—' }}</td>
@@ -385,7 +341,7 @@
         </template>
 
         <p v-else-if="isAdmin && activeLedgerView === 'quotes' && (!settlementDevice || settlementDevice.userId !== user?.id)" class="rounded-xl bg-white p-5">
-          请先在「活动进度」中启用本设备，再回来管理商务报价；也可以前往
+          商务报价暂不可用，请刷新页面重试；也可以前往
           <router-link to="/tob/quotes" class="font-semibold text-indigo-700">商务报价工作台</router-link>。
         </p>
         <OpsSupportView
@@ -754,7 +710,7 @@ async function decryptSettlementForCurrentDevice() {
     unauthorizedSettlementCount.value = dealResult.unauthorized.length + summaryResult.unauthorized.length
   } catch {
     clearSettlementPlaintext()
-    setToolbarMessage('本设备无法解密结算，请确认密钥未被浏览器清除。', true)
+    setToolbarMessage('金额数据加载失败，请刷新重试。', true)
   }
 }
 
@@ -771,7 +727,7 @@ async function prepareSettlementDevice() {
   } catch {
     settlementDevice.value = null
     clearSettlementPlaintext()
-    setToolbarMessage('当前浏览器不支持设备密钥，无法自动解密结算。', true)
+    setToolbarMessage('当前浏览器无法加载金额数据。', true)
   }
 }
 
@@ -785,9 +741,9 @@ async function setupSettlementDevice() {
     )
     downloadSettlementPublicKey()
     await decryptSettlementForCurrentDevice()
-    setToolbarMessage('当前设备已启用金额查看。')
+    setToolbarMessage('金额查看已启用。')
   } catch {
-    setToolbarMessage('设备密钥生成失败，请使用最新版浏览器重试。', true)
+    setToolbarMessage('启用失败，请重试。', true)
   } finally {
     isSettingUpDevice.value = false
   }

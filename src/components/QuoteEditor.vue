@@ -456,7 +456,7 @@ async function persistDraftAction() {
     }
     savedRecord.value = result.record
     draft.value = JSON.parse(JSON.stringify(result.record))
-    notify('草稿已加密保存并同步到站长设备。')
+    notify('草稿已保存并同步。')
   } finally {
     localBusy.value = false
   }
@@ -639,7 +639,7 @@ function closePreview() {
             <span class="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700">{{ statusLabel }}</span>
             <span v-if="statusCode === 'expired'" class="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700">已过有效期</span>
           </div>
-          <p class="mt-1 text-xs text-slate-500">仅管理员可见 · 商务金额与内部备注会自动加密同步。</p>
+          <p class="mt-1 text-xs text-slate-500">仅管理员可见 · 自动同步保存。</p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" class="btn" :disabled="working" @click="duplicateAction">复制为新一期</button>

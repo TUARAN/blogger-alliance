@@ -22,7 +22,7 @@ async function prepareDevice() {
   try {
     settlementDevice.value = await getSettlementDeviceKey(user.value.id)
   } catch {
-    deviceError.value = '当前浏览器不支持设备密钥，无法读取报价数据。'
+    deviceError.value = '当前浏览器无法加载金额数据。'
   }
 }
 
@@ -34,7 +34,7 @@ async function setupSettlementDevice() {
     settlementDevice.value = await createSettlementDeviceKey(user.value.id, getDefaultDeviceLabel())
     downloadSettlementPublicKey()
   } catch {
-    deviceError.value = '设备密钥生成失败，请使用最新版浏览器重试。'
+    deviceError.value = '启用失败，请重试。'
   } finally {
     isSettingUpDevice.value = false
   }
@@ -73,7 +73,7 @@ onMounted(async () => {
           </p>
         </div>
         <span class="inline-flex w-fit items-center rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">
-          仅管理员（站长）可见 · 含完整商务金额
+          仅管理员可见
         </span>
       </div>
 
@@ -90,9 +90,9 @@ onMounted(async () => {
       </div>
 
       <div v-else-if="!settlementDevice" class="rounded-2xl border border-amber-200 bg-white p-5 md:p-6">
-        <h2 class="text-lg font-bold text-slate-900">需要启用本设备密钥</h2>
+        <h2 class="text-lg font-bold text-slate-900">需要启用金额查看</h2>
         <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-          报价与采购成本仅管理员可见，并会自动加密同步到云端。
+          报价与采购成本仅管理员可见，并会自动同步保存。
         </p>
         <p v-if="deviceError" class="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-800">{{ deviceError }}</p>
         <div class="mt-4 flex flex-wrap gap-2">
@@ -102,7 +102,7 @@ onMounted(async () => {
             :disabled="isSettingUpDevice"
             @click="setupSettlementDevice"
           >
-            {{ isSettingUpDevice ? '正在生成密钥…' : '🔐 启用本设备' }}
+            {{ isSettingUpDevice ? '正在启用…' : '启用金额查看' }}
           </button>
           <router-link to="/tob/internal" class="inline-flex h-10 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">
             前往数据台账

@@ -114,10 +114,10 @@ function setMessage(text) {
 
 function friendlyError(error, context = 'admin') {
   const code = error?.message || ''
-  if (code === 'QUOTE_CONFLICT') return '该报价已在其他窗口或设备更新，请刷新后重试。'
-  if (code === 'INVALID_QUOTE_ENVELOPE') return '报价密文格式无效，已拒绝写入。'
+  if (code === 'QUOTE_CONFLICT') return '该报价已在其他窗口更新，请刷新后重试。'
+  if (code === 'INVALID_QUOTE_ENVELOPE') return '报价数据格式无效，已拒绝写入。'
   if (code === 'INVALID_QUOTE_STATUS' || code === 'INVALID_QUOTE_ID') return '报价元数据无效，请刷新后重试。'
-  if (code === 'SUPABASE_DATA_REQUEST_FAILED') return '报价表可能尚未初始化，请先执行 npm run supabase:migrate（010_quote_records.sql）。'
+  if (code === 'SUPABASE_DATA_REQUEST_FAILED') return '报价服务暂不可用，请稍后重试。'
   return explainInternalDataError(error, context)
 }
 
@@ -479,30 +479,18 @@ onMounted(() => {
           <h2 class="mt-2 text-2xl font-bold text-slate-900">商务报价与议价管理</h2>
           <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
             管理对外报价、内部采购价与最终成交价，自动测算利润空间、保存多轮议价快照并沉淀同品牌历史合作。
-            仅管理员可见，数据自动加密同步。
+            仅管理员可见，数据自动同步保存。
           </p>
         </div>
         <div class="flex flex-wrap gap-2">
           <button type="button" class="btn" :disabled="busy || loading" @click="refreshAll">刷新数据</button>
-          <button type="button" class="btn" :disabled="busy || !records.length" @click="reauthorizeAll">刷新设备授权</button>
           <button type="button" class="btn btn-primary" :disabled="busy" @click="newQuote">＋ 新建报价</button>
         </div>
       </div>
 
-      <div class="mt-3 flex flex-wrap gap-2 text-[11px]">
-        <span class="rounded-full bg-slate-100 px-2.5 py-1 text-slate-600">
-          已启用金额访问的设备：{{ activeDeviceCount }} 台
-        </span>
-        <span v-if="!registeredDevice" class="rounded-full bg-amber-100 px-2.5 py-1 font-semibold text-amber-800">
-          当前设备尚未完成同步授权
-        </span>
-      </div>
 
       <p v-if="message" class="mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-xs leading-6 text-emerald-800" role="status">{{ message }}</p>
       <p v-if="loadError" class="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs leading-6 text-rose-800" role="alert">{{ loadError }}</p>
-      <p v-if="unauthorized.length" class="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs leading-6 text-amber-900">
-        有 {{ unauthorized.length }} 份历史报价暂未同步到本机，可在常用授权设备上刷新后查看。
-      </p>
     </div>
 
     <div class="flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm" role="tablist" aria-label="商务报价导航">
@@ -518,7 +506,7 @@ onMounted(() => {
       </button>
     </div>
 
-    <div v-if="loading" class="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">正在解密并加载报价数据…</div>
+    <div v-if="loading" class="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-500">正在加载报价数据…</div>
 
     <!-- 报价管理 -->
     <template v-else-if="view === 'list'">

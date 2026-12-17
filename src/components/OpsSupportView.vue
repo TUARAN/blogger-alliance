@@ -6,7 +6,7 @@
         <h2 class="mt-3 text-2xl font-bold md:text-3xl">2026 年上半年运营支撑回顾</h2>
         <p class="mt-2 text-sm leading-6 text-indigo-100">统计区间：2026 年 1 月 1 日—6 月 30 日 · 根据合作台账实时生成 · 仅站长可见</p>
         <p class="mt-4 max-w-3xl text-sm leading-6 text-indigo-100">
-          这是内部管理口径，不是审计财报。台账以「最近沟通时间」筛选上半年记录；金额来自本机解密的结算填报，不能据此认定已收款、已确认收入或净利润。
+          这是内部管理口径，不是审计财报。台账以「最近沟通时间」筛选上半年记录；金额来自已维护的结算记录，不能据此认定已收款、已确认收入或净利润。
         </p>
       </div>
 
@@ -16,7 +16,7 @@
           <p class="mt-1 text-sm leading-6 text-slate-700">
             上半年纳入 {{ halfYearReport.dealCount }} 条合作记录，其中 {{ halfYearReport.closed }} 条标为已闭环或已完成，
             {{ halfYearReport.inProgress }} 条仍在执行或待结算，{{ halfYearReport.other }} 条处于其他进度。
-            {{ halfYearReport.encrypted }} 条附有加密结算，当前设备已解密 {{ halfYearReport.decrypted }} 条。
+            {{ halfYearReport.decrypted }} 条包含可查看的金额明细。
           </p>
         </div>
         <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -45,16 +45,16 @@
         <div class="mt-6 flex flex-wrap items-center justify-between gap-2">
           <h3 class="text-base font-bold text-slate-900">结算填报概览</h3>
           <span class="rounded-full bg-indigo-50 px-3 py-1 text-xs font-medium text-indigo-800">
-            已解密 {{ halfYearReport.decrypted }}/{{ halfYearReport.encrypted }} 条密文
+            金额明细 {{ halfYearReport.decrypted }}/{{ halfYearReport.encrypted }} 条
           </span>
         </div>
 
         <div v-if="halfYearReport.decrypted === 0" class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-900">
-          🔒 本设备尚未解密上半年结算。启用或授权站长设备后，才会在本机计算金额汇总。
+          暂无金额明细。
         </div>
         <template v-else>
           <div v-if="halfYearReport.locked" class="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-900">
-            还有 {{ halfYearReport.locked }} 条密文未解密；以下是已解密记录的小计，并非全量金额。
+            以下为当前可见记录的小计，可能不是全量金额。
           </div>
           <div class="mt-3 grid gap-3 md:grid-cols-3">
             <div v-for="field in amountFields" :key="field.key" class="rounded-xl border border-indigo-100 bg-indigo-50/40 p-4">
@@ -74,20 +74,20 @@
             <h3 class="text-sm font-semibold text-slate-900">统计口径</h3>
             <ul class="mt-3 list-disc space-y-2 pl-5 text-xs leading-6 text-slate-600">
               <li>范围是台账「最近沟通时间」落在 2026 年 1—6 月的合作；该日期不是成交或收款日期。</li>
-              <li>前向、后向、运营支撑分别合计已解密、可计算的填报值；三者不强制相减或勾稽。</li>
+              <li>前向、后向、运营支撑分别合计已填报、可计算的金额；三者不强制相减或勾稽。</li>
               <li>仅计算纯数字及简单四则运算；文字说明与无法计算的金额不进入合计。</li>
-              <li>{{ halfYearReport.withoutSettlement }} 条没有结算密文；{{ halfYearReport.locked }} 条当前设备未解密。税费、成本、实收、回款日期及利润未建立完整凭证口径，故不展示利润或人均分配。</li>
+              <li>{{ halfYearReport.withoutSettlement }} 条没有金额明细；{{ halfYearReport.locked }} 条暂未显示。税费、成本、实收、回款日期及利润未建立完整凭证口径，故不展示利润或人均分配。</li>
             </ul>
           </div>
           <div class="rounded-xl border border-slate-200 p-4">
             <h3 class="text-sm font-semibold text-slate-900">待核对事项</h3>
-            <p v-if="halfYearReport.exceptions.length === 0" class="mt-3 text-xs leading-6 text-slate-500">已解密记录中没有无法计算的金额文本。未填字段仍需结合下方明细核对。</p>
+            <p v-if="halfYearReport.exceptions.length === 0" class="mt-3 text-xs leading-6 text-slate-500">当前可见记录中没有无法计算的金额文本。未填字段仍需结合下方明细核对。</p>
             <ul v-else class="mt-3 space-y-2 text-xs leading-5 text-slate-600">
               <li v-for="item in halfYearReport.exceptions" :key="`${item.id}-${item.field}`">
                 {{ item.brand || item.id }}：{{ amountLabel(item.field) }}含非数值内容，未计入合计
               </li>
             </ul>
-            <p class="mt-3 text-xs leading-5 text-slate-500">数据来源：Git 合作台账与站长设备本地解密结果；每次打开页面按当前同步数据重新计算。</p>
+            <p class="mt-3 text-xs leading-5 text-slate-500">数据来源：合作台账与当前可查看的金额明细；每次打开页面按最新数据重新计算。</p>
           </div>
         </div>
       </div>
@@ -118,9 +118,9 @@
       </div>
 
       <div v-if="!plainSummary" class="mt-5 rounded-xl border border-dashed border-amber-300 bg-white/70 px-4 py-5">
-        <p class="text-sm font-semibold text-amber-900">🔒 半年结算已加密</p>
+        <p class="text-sm font-semibold text-amber-900">暂无金额明细</p>
         <p class="mt-2 text-sm leading-6 text-amber-800">
-          当前设备尚未同步金额访问权限，金额与分配明细暂不可见。
+          金额与分配明细暂不可见。
         </p>
       </div>
 
@@ -196,7 +196,7 @@
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 class="text-lg font-bold text-slate-900">合作结算明细</h2>
-            <p class="mt-1 text-sm text-slate-500">仅展示已加密的合作结算；金额在当前设备本地解密。</p>
+            <p class="mt-1 text-sm text-slate-500">仅展示包含金额明细的合作记录。</p>
           </div>
           <div class="grid w-full gap-2 sm:w-auto sm:grid-cols-2">
             <select
@@ -240,7 +240,7 @@
               </td>
               <td class="px-4 py-3 text-slate-600">{{ deal.owner || '—' }}</td>
               <td class="px-4 py-3">
-                <span v-if="!settlementMap.has(deal.id)" class="text-xs text-amber-700">🔒 当前设备未解密</span>
+                <span v-if="!settlementMap.has(deal.id)" class="text-xs text-amber-700">暂无明细</span>
                 <div v-else class="space-y-1 text-xs text-slate-700">
                   <p v-if="settlementMap.get(deal.id).dealAmount">成交金额 {{ formatSettlementValue(settlementMap.get(deal.id).dealAmount) }}</p>
                   <p v-if="settlementMap.get(deal.id).forward">前向 {{ formatSettlementValue(settlementMap.get(deal.id).forward) }}</p>
@@ -257,7 +257,7 @@
               <td class="px-4 py-3 font-mono text-xs text-slate-500">{{ deal.updatedAt || '—' }}</td>
             </tr>
             <tr v-if="filteredSettledDeals.length === 0">
-              <td colspan="5" class="px-4 py-10 text-center text-sm text-slate-400">没有匹配的加密结算。</td>
+              <td colspan="5" class="px-4 py-10 text-center text-sm text-slate-400">没有匹配的记录。</td>
             </tr>
           </tbody>
         </table>
