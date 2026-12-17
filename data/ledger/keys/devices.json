@@ -35,6 +35,42 @@
       },
       "createdAt": "2026-10-14T06:33:41.519Z",
       "revoked": false
+    },
+    {
+      "kid": "sha256:hfjR-ZuvMRrxeaecMS--gXc00jIpxKZ2ZNFJ8a8dcuE",
+      "label": "macOS · 2026/12/17",
+      "userId": "7b5f5924-339d-4223-9e9d-a8ba804ae0ef",
+      "publicKeyJwk": {
+        "alg": "RSA-OAEP-256",
+        "e": "AQAB",
+        "ext": true,
+        "key_ops": [
+          "encrypt"
+        ],
+        "kty": "RSA",
+        "n": "thi8_Bq6QxcnB_a4rEps-H8yCGU4wq9BuRSkC4fNDv1g5opPXl1liFW6FWdT1DwFl_wJ157b9dAWkHWt1kHkpqdvqZTYQuGKkTYyBjz_ZVqmtxFwLcs5iw8c69adSxxsKx0n_q9vIgaeG8AxUwPHP6LhFR-vYEFM5tHXrrC3vxxHsbtPt7md9IDElylQ8rYPgJDGB37bd3tgRgkGDepKlRI_fv5g59N5Jv_zqbuQNmuSZVTlBYpVtgmkyde1kQuP1IIFmFExrgJ-5nNeZa29lJ7bZ7ArSgmdbaq1Gm5-Cjccs_tBdTmWDVojRBDTk3juEFBBi0DXxxs1SrN295DssjdAid0L7TCvhpFK8P5syr_8Z3flG-5EJ-oTEoE-6uTEgrrPl_ntfM2Iyy8cxs8pKwpe183B2Bct-FkOvUZkKcZo5BLVzTKRt6-sgp9sWUkhJM-ibx63ovE-CXy46-QQ_odDTzM-BiiLrVbJQsxjutYwrFa-k4rODDTozDztOljx"
+      },
+      "createdAt": "2026-12-17T06:13:07.601Z",
+      "revoked": false,
+      "pendingRecoveryIds": [
+        "chtsec-article",
+        "finclip-cpc-1",
+        "finclip-cpc-2",
+        "finclip-finclaw-direct-article-p1",
+        "moltbook-xhs",
+        "moxt-material-article-p1",
+        "private-direct-20260928-1",
+        "private-direct-20261014-1",
+        "private-review-20260922-1",
+        "rollcode-ai-article",
+        "rollcode-cpc-1",
+        "sunflower-ai-article-p1",
+        "sunflower-ai-article-p2",
+        "tokaify-article-p1",
+        "volcengine-ai-article-p1",
+        "wandabao-buildsom",
+        "wandabao-direct-article-p1"
+      ]
     }
   ]
 }
