@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import { SITE_CONTENT_SHELL } from '../constants/siteLayout.js'
 
 const navLinks = [
   { label: '合作案例', to: '/cases', matchPrefix: '/cases', highlight: true },
@@ -37,7 +38,7 @@ const activeLinkLabels = computed(() => {
 
 <template>
   <nav class="bg-white/85 backdrop-blur-md border-b border-slate-200/70 sticky top-0 z-40">
-    <div class="mx-auto max-w-[1500px] px-3 sm:px-4 lg:px-5">
+    <div :class="SITE_CONTENT_SHELL">
       <div class="flex justify-between items-center h-16 gap-4">
         <div class="flex items-center min-w-0">
           <router-link

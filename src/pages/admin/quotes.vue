@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import AppNav from '../../components/AppNav.vue'
+import { SITE_CONTENT_SHELL } from '../../constants/siteLayout.js'
 import AdminConsoleNav from '../../components/AdminConsoleNav.vue'
 import QuoteDesk from '../../components/QuoteDesk.vue'
 import { useAuth } from '../../composables/useAuth.js'
@@ -42,7 +43,7 @@ onMounted(async () => {
   <div class="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-blue-100">
     <AppNav />
 
-    <section class="mx-auto max-w-[1500px] px-3 py-6 sm:px-5 lg:px-6 lg:py-8">
+    <section :class="[SITE_CONTENT_SHELL, 'py-8 md:py-10']">
       <AdminConsoleNav class="mb-5" />
       <div class="mb-5">
         <h1 class="text-2xl font-bold tracking-tight text-slate-950 md:text-3xl">商务报价</h1>

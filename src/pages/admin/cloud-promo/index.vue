@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import AdminConsoleNav from '../../../components/AdminConsoleNav.vue'
+import { SITE_CONTENT_SHELL } from '../../../constants/siteLayout.js'
 import { useAuth } from '../../../composables/useAuth.js'
 import { showToast } from '../../../utils/toast.js'
 import {
@@ -235,7 +236,7 @@ function statusClass(status) {
   <div class="min-h-screen bg-gradient-to-br from-slate-50 via-amber-50/40 to-orange-50">
     <AppNav />
 
-    <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+    <section :class="[SITE_CONTENT_SHELL, 'py-8 md:py-10']">
       <AdminConsoleNav class="mb-8" />
 
       <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

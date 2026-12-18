@@ -2,7 +2,7 @@
   <div class="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
     <AppNav />
 
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
+    <section :class="[SITE_CONTENT_SHELL, 'py-8 md:py-10']">
       <AdminConsoleNav class="mb-5" />
 
       <div class="mb-5 md:mb-6 flex flex-col md:flex-row md:items-end md:justify-between gap-3">
@@ -500,6 +500,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue'
 import AppNav from '../../components/AppNav.vue'
 import AdminConsoleNav from '../../components/AdminConsoleNav.vue'
+import { SITE_CONTENT_SHELL } from '../../constants/siteLayout.js'
 import LedgerActivityHeatmap from '../../components/LedgerActivityHeatmap.vue'
 import OpsSupportView from '../../components/OpsSupportView.vue'
 import { useAuth } from '../../composables/useAuth.js'

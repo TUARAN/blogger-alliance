@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
 import AdminConsoleNav from '../../components/AdminConsoleNav.vue'
+import { SITE_CONTENT_SHELL } from '../../constants/siteLayout.js'
 import { useAuth } from '../../composables/useAuth.js'
 import { showToast } from '../../utils/toast.js'
 import {
@@ -128,7 +129,7 @@ watch(
   <div class="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50 to-blue-100">
     <AppNav />
 
-    <section class="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
+    <section :class="[SITE_CONTENT_SHELL, 'py-8 md:py-10']">
       <AdminConsoleNav class="mb-8" />
       <div class="max-w-3xl">
         <h1 class="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">

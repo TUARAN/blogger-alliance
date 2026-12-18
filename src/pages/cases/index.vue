@@ -1,5 +1,6 @@
 <script setup>
 import ServiceOverviewSection from '../../components/ServiceOverviewSection.vue'
+import { SITE_CONTENT_SHELL } from '../../constants/siteLayout.js'
 import { casesHubItems } from '../../data/casesRegistry.js'
 
 const flywheelSteps = [
@@ -44,7 +45,7 @@ const openSourceComponents = [
   <div class="min-h-screen bg-gradient-to-b from-indigo-50/60 via-white to-slate-50 text-gray-900">
     <AppNav />
 
-    <main class="mx-auto max-w-6xl px-4 pb-16 pt-10 sm:px-6 md:pt-14 lg:px-8">
+    <main :class="[SITE_CONTENT_SHELL, 'pb-16 pt-10 md:pt-14']">
       <header class="max-w-3xl">
         <p class="text-xs font-semibold uppercase tracking-[0.24em] text-indigo-600">Cases · Data Flywheel</p>
         <h1 class="mt-3 text-3xl font-bold tracking-tight text-gray-900 md:text-4xl">合作案例</h1>
