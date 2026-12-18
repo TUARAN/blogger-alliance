@@ -65,11 +65,6 @@ const routes = [
     meta: { requires: 'admin' }
   },
   {
-    path: '/admin/devices',
-    component: () => import('./pages/admin/devices.vue'),
-    meta: { requires: 'admin' }
-  },
-  {
     path: '/tob/deals',
     redirect: (to) => ({ path: '/tob/internal', query: { ...to.query, tab: 'deals' } })
   },

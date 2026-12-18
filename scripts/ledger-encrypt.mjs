@@ -3,12 +3,11 @@ import path from 'node:path'
 import process from 'node:process'
 import readline from 'node:readline'
 import { encryptSettlement, isValidEnvelope } from './lib/settlementEnvelope.mjs'
-import { loadActiveRecipients } from './lib/settlementDevices.mjs'
 import { OPS_SUMMARIES_DIR } from './lib/ledgerOpsSummaries.mjs'
 
 /**
- * owner 本地录入结算，使用已登记设备公钥生成 v2 信封。
- * 私钥不参与加密，也不会离开站长浏览器；金额只存在于进程内存和已忽略的批量中转文件。
+ * owner 本地录入结算，使用站长口令生成 AES-256-GCM v3 信封。
+ * 口令只存在于进程内存或环境变量，金额只存在于进程内存和已忽略的批量中转文件。
  */
 
 const DEALS_DIR = path.resolve(process.cwd(), 'data/ledger/deals')
@@ -31,6 +30,20 @@ function ask(question) {
       resolve(answer)
     })
   })
+}
+
+function askMasked(question) {
+  const rl = readline.createInterface({ input: process.stdin, output: process.stdout })
+  const output = rl.output
+  rl._writeToOutput = (value) => {
+    if (value.includes('\n') || value.includes(question)) output.write(value)
+    else output.write('*')
+  }
+  return new Promise((resolve) => rl.question(question, (answer) => {
+    rl.close()
+    process.stdout.write('\n')
+    resolve(answer)
+  }))
 }
 
 async function readDealFile(dealId) {
@@ -69,13 +82,13 @@ async function writeSummarySettlement(summaryId, envelope) {
   return path.relative(process.cwd(), filePath)
 }
 
-function encryptAndCheck(payload, recipients) {
-  const envelope = encryptSettlement(payload, recipients)
-  if (!isValidEnvelope(envelope)) throw new Error('加密自检失败：生成的 v2 信封无效')
+function encryptAndCheck(payload, passphrase) {
+  const envelope = encryptSettlement(payload, passphrase)
+  if (!isValidEnvelope(envelope)) throw new Error('加密自检失败：生成的 v3 信封无效')
   return envelope
 }
 
-async function runBatch(batchPath, recipients) {
+async function runBatch(batchPath, passphrase) {
   const raw = await fs.readFile(path.resolve(process.cwd(), batchPath), 'utf8')
   const worksheet = JSON.parse(raw)
   const ids = Object.keys(worksheet)
@@ -90,11 +103,11 @@ async function runBatch(batchPath, recipients) {
       Object.entries(worksheet[id] || {}).filter(([, value]) => value !== undefined && value !== '')
     )
     if (Object.keys(payload).length === 0) continue
-    const rel = await writeSettlement(id, encryptAndCheck(payload, recipients))
+    const rel = await writeSettlement(id, encryptAndCheck(payload, passphrase))
     encryptedCount += 1
     console.log(`✓ ${id} → ${rel}`)
   }
-  console.log(`\n已用 ${recipients.length} 台受信任设备的公钥加密 ${encryptedCount} 条结算。务必删除明文工作表。`)
+  console.log(`\n已用站长口令加密 ${encryptedCount} 条结算。务必删除明文工作表。`)
 }
 
 async function main() {
@@ -102,12 +115,10 @@ async function main() {
   const batchPath = getArg('--batch')
   const summaryId = getArg('--summary')
   const payloadPath = getArg('--payload')
-  const recipients = await loadActiveRecipients()
-  if (recipients.length === 0) {
-    throw new Error('尚未登记站长设备公钥。请在台账页启用本设备、导出公钥，再运行 npm run ledger:device -- add --file=<文件>。')
-  }
+  const passphrase = process.env.LEDGER_PASSPHRASE || await askMasked('站长口令（仅本次加密，不回显）：')
+  if (!passphrase) throw new Error('站长口令不能为空')
 
-  if (batchPath) return runBatch(batchPath, recipients)
+  if (batchPath) return runBatch(batchPath, passphrase)
 
   if (summaryId) {
     if (!payloadPath) throw new Error('运营支撑总结加密必须同时指定 --payload=<本地明文中转文件>')
@@ -116,9 +127,9 @@ async function main() {
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
       throw new Error('运营支撑总结明文必须是 JSON 对象')
     }
-    const rel = await writeSummarySettlement(summaryId, encryptAndCheck(payload, recipients))
+    const rel = await writeSummarySettlement(summaryId, encryptAndCheck(payload, passphrase))
     await fs.rm(resolvedPayloadPath, { force: true })
-    console.log(`已用 ${recipients.length} 台受信任设备的公钥写入 ${rel}，明文中转文件已删除。`)
+    console.log(`已用站长口令写入 ${rel}，明文中转文件已删除。`)
     return
   }
 
@@ -141,12 +152,12 @@ async function main() {
   )
   if (Object.keys(payload).length === 0) throw new Error('四个结算字段全为空，无需加密。')
 
-  const envelope = encryptAndCheck(payload, recipients)
+  const envelope = encryptAndCheck(payload, passphrase)
   if (!dealId) {
-    throw new Error('为避免密文进入终端日志，v2 加密必须指定 --deal=<合作编码> 或 --batch=<明文中转文件>。')
+    throw new Error('为避免密文进入终端日志，加密必须指定 --deal=<合作编码> 或 --batch=<明文中转文件>。')
   }
   const rel = await writeSettlement(dealId, envelope)
-  console.log(`已用 ${recipients.length} 台受信任设备的公钥写入 ${rel}。`)
+  console.log(`已用站长口令写入 ${rel}。`)
 }
 
 main().catch((error) => {

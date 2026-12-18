@@ -10,5 +10,5 @@
   "updatedAt": "2026.4.9",
   "reportCooperationId": "",
   "muted": false,
-  "settlement": "{\"v\":2,\"alg\":\"AES-256-GCM\",\"iv\":\"GRDVOAeyh5GYAsUQ\",\"ct\":\"UL95czc/KIx6rsXUzQ6lD4tcMHlSligM3p7b0ZSW42veI4wgxrUvAtPVi4ucIn3YSFWG0TvavzZc\",\"tag\":\"rtcrsq63wk1HHVFe4NVhBA==\",\"recipients\":[{\"kid\":\"sha256:L4PZWGp3CLtN79OuZfZwv6MgLffA-DMmo9c4hHAM4nI\",\"userId\":\"7b5f5924-339d-4223-9e9d-a8ba804ae0ef\",\"label\":\"macOS · 2026/10/14\",\"alg\":\"RSA-OAEP-256\",\"ek\":\"C1H1klTkmaUtEfXsvesK5QXv5bl1Kv+3JhXsyWRZemgBIg4rZrXHTZv8mM4J5LWhzc+VdrmMMr/DeWYSJc6VeBwCBLgYeQlPIeVIpv7Yn/Ip1xuc7uNmZN7YsXx5lmXKsyDMir9fxpw8cvFuk45ldCnweQUlJA5qMomRTSQNkpKnkmuNWXWTlBKMMmnsM+rm90vct4HFh2OXo+rpiBqTtGW+CCKqPtKFC6n522sB73suUJ+/DL1DAxpT8DrbfLnXFubJXKKaiKGNr+W4PI5fQ0AxJ0Py5cANQk8AwocjFkZOWXbTTMOHHNxCDnUIbP6nJZHEGR35eG6GWRBU7yS0/Ocbc87GLuOESsQhNUkjwxnd1zMX73K4HityaypajibVrfrWXL5QjwYzvAijDG+GqlTrT6WQ55FBPGML1PC6tSJ+t+tO1U9MRvF7rsY5wGU/+cCzxA2fGm87Y1kr0gLqFDU+0ykE/JFx4JGC46yTaF9pSIZ1KaxRKVhxMpO35N36\"}]}"
+  "settlement": "{\"v\":3,\"alg\":\"AES-256-GCM\",\"kdf\":\"PBKDF2-SHA256\",\"iter\":310000,\"salt\":\"YmxvZ2dlci1hbGxpYW5jZTpzZXR0bGVtZW50OnYz\",\"iv\":\"86KXS+5IqqZkr/QB\",\"ct\":\"Hm8sxaVJftI0FoJdDa5stlum5KWL/KIzrtQdoVPOzIs8tzK5icqjpoOS3OcOZ/wDtjFk0Wq4I+Ah\",\"tag\":\"NLXHAQ5I18vWNIKPH1wHXw==\"}"
 }

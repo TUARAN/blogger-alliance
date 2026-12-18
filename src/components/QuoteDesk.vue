@@ -27,13 +27,11 @@ import {
 } from '../utils/internalDataApi.js'
 import {
   decryptQuoteList,
-  refreshQuoteCipherRecipients,
   sealQuoteRecordPayload
 } from '../utils/quoteStorage.js'
-import { getActiveLedgerDevices, isDeviceRegistered } from '../utils/ledgerDevices.js'
 
 const props = defineProps({
-  device: { type: Object, required: true }
+  passphrase: { type: String, required: true }
 })
 
 const { getAccessToken } = useAuth()
@@ -81,9 +79,6 @@ const STATUS_OPTIONS = [
   { value: 'expired', label: '已过期' }
 ]
 
-const registeredDevice = computed(() => isDeviceRegistered(props.device?.kid))
-const activeDeviceCount = computed(() => getActiveLedgerDevices().length)
-
 function stripMeta(record) {
   const clone = JSON.parse(JSON.stringify(record || {}))
   const { _revision, _updatedAt, _cipher, ...payload } = clone
@@ -117,6 +112,8 @@ function friendlyError(error, context = 'admin') {
   if (code === 'QUOTE_CONFLICT') return '该报价已在其他窗口更新，请刷新后重试。'
   if (code === 'INVALID_QUOTE_ENVELOPE') return '报价数据格式无效，已拒绝写入。'
   if (code === 'INVALID_QUOTE_STATUS' || code === 'INVALID_QUOTE_ID') return '报价元数据无效，请刷新后重试。'
+  if (code === 'SETTLEMENT_PASSPHRASE_REQUIRED') return '请先输入站长口令。'
+  if (code === 'SETTLEMENT_DECRYPT_FAILED') return '站长口令不正确，或数据尚未重新加密。'
   if (code === 'SUPABASE_DATA_REQUEST_FAILED') return '报价服务暂不可用，请稍后重试。'
   return explainInternalDataError(error, context)
 }
@@ -134,9 +131,12 @@ async function loadAll() {
     ])
     deals.value = Array.isArray(dealRows) ? dealRows : []
     reports.value = Array.isArray(reportRows) ? reportRows : []
-    const { records: decrypted, unauthorized: unauthorizedRows } = await decryptQuoteList(quoteRows, props.device)
+    const { records: decrypted, unauthorized: unauthorizedRows } = await decryptQuoteList(quoteRows, props.passphrase)
     records.value = sortRecords(decrypted)
     unauthorized.value = unauthorizedRows
+    if (unauthorizedRows.some((row) => row.error === 'SETTLEMENT_DECRYPT_FAILED')) {
+      loadError.value = '站长口令不正确，或数据尚未重新加密。'
+    }
   } catch (error) {
     loadError.value = friendlyError(error, 'read')
     records.value = []
@@ -162,7 +162,7 @@ async function upsertQuoteRecord(record) {
   if (!token) throw new Error('UNAUTHORIZED')
   const existingRevision = Number(record?._revision || 0)
   const payload = stripMeta(record)
-  const cipher = await sealQuoteRecordPayload(payload, props.device)
+  const cipher = await sealQuoteRecordPayload(payload, props.passphrase)
   const saved = await saveQuoteRecord(token, payload.id, {
     status: payload.status || 'draft',
     cipher,
@@ -268,56 +268,6 @@ async function deleteFrom(record) {
       view.value = 'list'
     }
     setMessage('已删除报价记录。')
-  } catch (error) {
-    loadError.value = friendlyError(error, 'admin')
-  } finally {
-    busy.value = false
-  }
-}
-
-async function reauthorizeAll() {
-  if (busy.value) return
-  busy.value = true
-  try {
-    const token = await getAccessToken()
-    if (!token) throw new Error('UNAUTHORIZED')
-    let updatedCount = 0
-    const nextRecords = []
-    for (const record of records.value) {
-      if (!record._cipher) {
-        nextRecords.push(record)
-        continue
-      }
-      try {
-        const nextCipher = await refreshQuoteCipherRecipients(record._cipher, props.device)
-        if (nextCipher === record._cipher) {
-          nextRecords.push(record)
-          continue
-        }
-        const saved = await saveQuoteRecord(token, record.id, {
-          status: record.status || 'draft',
-          cipher: nextCipher,
-          expectedRevision: Number(record._revision || 1)
-        })
-        updatedCount += 1
-        nextRecords.push({
-          ...record,
-          _revision: Number(saved?.revision || Number(record._revision || 1) + 1),
-          _updatedAt: saved?.updatedAt || new Date().toISOString(),
-          _cipher: saved?.cipher || nextCipher
-        })
-      } catch {
-        nextRecords.push(record)
-      }
-    }
-    records.value = sortRecords(nextRecords)
-    if (unauthorized.value.length) {
-      setMessage(`已刷新 ${updatedCount} 份报价的设备授权；另有 ${unauthorized.value.length} 份当前设备无权解密，需在原已授权设备上执行授权。`)
-    } else {
-      setMessage(updatedCount
-        ? `已把 ${updatedCount} 份历史报价授权给当前全部已登记设备。`
-        : '当前所有可解密报价已包含全部已登记设备的加密授权。')
-    }
   } catch (error) {
     loadError.value = friendlyError(error, 'admin')
   } finally {

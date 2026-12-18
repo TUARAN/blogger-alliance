@@ -15,15 +15,13 @@
 - `settlement` 字段只能是 `null` 或 `ledger:encrypt` 产出的**密文信封**。
   **绝对禁止**把前向/后向/运营支撑金额或结算详情的**明文**写进任何 `.json`、提交记录或日志。
 - 改完跑 `npm run ledger:validate`，必须通过（CI 也会跑）。
-- 新结算使用站长设备公钥加密；历史 v1 迁移时才临时使用旧密码短语。普通维护只填公开字段，`settlement` 留 `null`。
+- 新结算使用站长口令 AES-256-GCM 加密；口令不写入仓库、数据库或日志。普通维护只填公开字段，`settlement` 留 `null`。
 
 ## 常用命令
 
 ```bash
 npm run ledger:validate    # 校验台账文件
-npm run ledger:device       # (owner) 管理站长设备公钥
-npm run ledger:encrypt      # (owner) 用设备公钥加密结算金额
-npm run ledger:migrate-device # (owner) 一次性迁移历史 v1 密文
+npm run ledger:encrypt      # (owner) 用站长口令加密结算金额
 npm run ledger:sync         # 同步台账到 Supabase
 npm run build               # 构建
 ```

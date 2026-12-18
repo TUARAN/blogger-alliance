@@ -1,60 +1,39 @@
 <script setup>
-import { onMounted, ref, shallowRef } from 'vue'
+import { onMounted, ref } from 'vue'
 import AppNav from '../../components/AppNav.vue'
 import AdminConsoleNav from '../../components/AdminConsoleNav.vue'
 import QuoteDesk from '../../components/QuoteDesk.vue'
 import { useAuth } from '../../composables/useAuth.js'
 import {
-  createSettlementDeviceKey,
-  getDefaultDeviceLabel,
-  getSettlementDeviceKey,
-  toPublicDeviceConfig
-} from '../../utils/settlementDeviceKey.js'
+  clearSettlementPassphrase,
+  getStoredSettlementPassphrase,
+  storeSettlementPassphrase
+} from '../../utils/settlementPassphrase.js'
 
-const { initAuth, isAdmin, user, loading: authLoading } = useAuth()
-const settlementDevice = shallowRef(null)
-const isSettingUpDevice = ref(false)
+const { initAuth, isAdmin, loading: authLoading } = useAuth()
+const passphraseInput = ref('')
+const settlementPassphrase = ref('')
 const initialized = ref(false)
-const deviceError = ref('')
 
-async function prepareDevice() {
-  if (!user.value?.id) return
-  try {
-    settlementDevice.value = await getSettlementDeviceKey(user.value.id)
-  } catch {
-    deviceError.value = '当前浏览器无法加载金额数据。'
-  }
+function unlock() {
+  const value = passphraseInput.value.trim()
+  if (!value) return
+  storeSettlementPassphrase(value)
+  settlementPassphrase.value = value
+  passphraseInput.value = ''
 }
 
-async function setupSettlementDevice() {
-  if (!user.value?.id || isSettingUpDevice.value) return
-  isSettingUpDevice.value = true
-  deviceError.value = ''
-  try {
-    settlementDevice.value = await createSettlementDeviceKey(user.value.id, getDefaultDeviceLabel())
-    downloadSettlementPublicKey()
-  } catch {
-    deviceError.value = '启用失败，请重试。'
-  } finally {
-    isSettingUpDevice.value = false
-  }
-}
-
-function downloadSettlementPublicKey() {
-  if (!settlementDevice.value) return
-  const config = toPublicDeviceConfig(settlementDevice.value)
-  const blob = new Blob([`${JSON.stringify(config, null, 2)}\n`], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `settlement-device-${config.kid.replace(/[^a-zA-Z0-9_-]/g, '_')}.public.json`
-  link.click()
-  URL.revokeObjectURL(url)
+function lock() {
+  clearSettlementPassphrase()
+  settlementPassphrase.value = ''
 }
 
 onMounted(async () => {
   await initAuth()
-  if (isAdmin.value) await prepareDevice()
+  if (isAdmin.value) {
+    const stored = getStoredSettlementPassphrase()
+    if (stored) settlementPassphrase.value = stored
+  }
   initialized.value = true
 })
 </script>
@@ -76,28 +55,42 @@ onMounted(async () => {
         正在验证账号权限并加载商务报价…
       </div>
 
-      <div v-else-if="!settlementDevice" class="rounded-2xl border border-amber-200 bg-white p-5 md:p-6">
-        <h2 class="text-lg font-bold text-slate-900">需要启用金额查看</h2>
+      <div v-else-if="!settlementPassphrase" class="rounded-2xl border border-amber-200 bg-white p-5 md:p-6">
+        <h2 class="text-lg font-bold text-slate-900">输入站长口令</h2>
         <p class="mt-2 max-w-3xl text-sm leading-6 text-slate-600">
-          报价与采购成本仅站长可见，并会自动同步保存。
+          报价与采购成本仅站长可见，输入口令后可在任意设备查看。
         </p>
-        <p v-if="deviceError" class="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs text-rose-800">{{ deviceError }}</p>
-        <div class="mt-4 flex flex-wrap gap-2">
-          <button
-            type="button"
-            class="inline-flex h-10 items-center rounded-lg bg-amber-600 px-4 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-60"
-            :disabled="isSettingUpDevice"
-            @click="setupSettlementDevice"
+        <form class="mt-4 flex max-w-md flex-col gap-2 sm:flex-row" @submit.prevent="unlock">
+          <input
+            v-model="passphraseInput"
+            type="password"
+            autocomplete="current-password"
+            placeholder="站长口令"
+            class="h-10 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
           >
-            {{ isSettingUpDevice ? '正在启用…' : '启用金额查看' }}
+          <button
+            type="submit"
+            class="inline-flex h-10 items-center justify-center rounded-lg bg-amber-600 px-4 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-60"
+            :disabled="!passphraseInput.trim()"
+          >
+            解锁金额
           </button>
+        </form>
+        <div class="mt-4">
           <router-link to="/admin/ledger" class="inline-flex h-10 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 hover:bg-slate-50">
             前往站长数据台账
           </router-link>
         </div>
       </div>
 
-      <QuoteDesk v-else :key="settlementDevice.kid" :device="settlementDevice" />
+      <template v-else>
+        <div class="mb-3 flex justify-end">
+          <button type="button" class="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 hover:bg-slate-50" @click="lock">
+            锁定金额
+          </button>
+        </div>
+        <QuoteDesk :passphrase="settlementPassphrase" />
+      </template>
     </section>
   </div>
 </template>

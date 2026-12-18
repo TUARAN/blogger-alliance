@@ -432,16 +432,12 @@ export function isValidQuoteCipher(cipher) {
     return false
   }
   if (!envelope || typeof envelope !== 'object') return false
-  if (envelope.v !== 2 || envelope.alg !== 'AES-256-GCM') return false
-  if (!envelope.iv || !envelope.ct || !envelope.tag) return false
-  if (!Array.isArray(envelope.recipients) || envelope.recipients.length === 0) return false
-  const kids = new Set()
-  for (const recipient of envelope.recipients) {
-    if (!recipient?.kid || recipient?.alg !== 'RSA-OAEP-256' || !recipient?.ek) return false
-    if (kids.has(recipient.kid)) return false
-    kids.add(recipient.kid)
-  }
-  return true
+  if (envelope.v !== 3 || envelope.alg !== 'AES-256-GCM') return false
+  if (envelope.kdf !== 'PBKDF2-SHA256') return false
+  if (!Number.isFinite(Number(envelope.iter)) || Number(envelope.iter) <= 0) return false
+  return [envelope.salt, envelope.iv, envelope.ct, envelope.tag].every(
+    (value) => typeof value === 'string' && value.length > 0
+  )
 }
 
 export function mapQuoteRow(row) {

@@ -49,6 +49,33 @@
 
       <!-- Unified ledger -->
       <template v-else-if="isUnlocked">
+        <div v-if="!settlementKeyReady" class="mb-5 rounded-2xl border border-amber-200 bg-white p-5 shadow-sm">
+          <h2 class="text-lg font-bold text-slate-900">输入站长口令</h2>
+          <p class="mt-2 text-sm leading-6 text-slate-600">输入口令后查看结算金额。</p>
+          <form class="mt-4 flex max-w-md flex-col gap-2 sm:flex-row" @submit.prevent="submitSettlementUnlock">
+            <input
+              v-model="passphraseInput"
+              type="password"
+              autocomplete="current-password"
+              placeholder="站长口令"
+              class="h-10 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+            >
+            <button
+              type="submit"
+              class="inline-flex h-10 items-center justify-center rounded-lg bg-amber-600 px-4 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-60"
+              :disabled="settlementUnlocking || !passphraseInput.trim()"
+            >
+              {{ settlementUnlocking ? '解锁中...' : '解锁金额' }}
+            </button>
+          </form>
+          <p v-if="settlementUnlockError" class="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs leading-6 text-rose-800" role="alert">{{ settlementUnlockError }}</p>
+        </div>
+        <div v-else class="mb-3 flex justify-end">
+          <button type="button" class="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 hover:bg-slate-50" @click="lockSettlement">
+            锁定金额
+          </button>
+        </div>
+
         <div class="mb-5 inline-flex flex-wrap rounded-xl border border-indigo-100 bg-white p-1 shadow-sm" aria-label="台账查看模式">
           <button
             type="button"
@@ -484,18 +511,15 @@ import {
   fetchPromotionReports
 } from '../../utils/internalDataApi'
 import {
-  decryptDealsSettlementWithDevice,
-  isLegacySettlement,
-  rewrapDealsSettlementForDevice
+  decryptDealsSettlementWithPassphrase
 } from '../../utils/settlementCrypto.js'
 import {
-  createSettlementDeviceKey,
-  getDefaultDeviceLabel,
-  getSettlementDeviceKey,
-  toPublicDeviceConfig
-} from '../../utils/settlementDeviceKey.js'
+  clearSettlementPassphrase,
+  getStoredSettlementPassphrase,
+  storeSettlementPassphrase
+} from '../../utils/settlementPassphrase.js'
 
-const { initAuth, user, getAccessToken, loading: authLoading } = useAuth()
+const { initAuth, getAccessToken, loading: authLoading } = useAuth()
 
 const deals = ref([])
 const reports = ref([])
@@ -519,19 +543,15 @@ const toolbarMessage = ref('')
 const toolbarError = ref('')
 let toolbarTimer = null
 
-// ---- 结算设备密钥（仅 owner；私钥不可导出，存于本浏览器 IndexedDB） ----
+// ---- 站长口令解锁金额（仅 owner；口令只保存在当前标签页会话） ----
 const settlementMap = reactive(new Map())
 const opsSummaryMap = reactive(new Map())
-// CryptoKey 是浏览器原生对象，必须避免被 Vue 深层代理。
-const settlementDevice = shallowRef(null)
-const isSettingUpDevice = ref(false)
+const settlementPassphrase = ref('')
+const passphraseInput = ref('')
+const settlementUnlocking = ref(false)
+const settlementKeyReady = ref(false)
+const settlementUnlockError = ref('')
 const unauthorizedSettlementCount = ref(0)
-const rewrapFileInput = ref(null)
-const isRewrappingDevice = ref(false)
-const legacySettlementCount = computed(() => (
-  [...deals.value, ...opsSupportSummaries.value]
-    .filter((record) => isLegacySettlement(record?.settlement)).length
-))
 
 const reportViewerOpen = ref(false)
 const viewingReport = ref(null)
@@ -585,7 +605,7 @@ onBeforeUnmount(() => {
   if (reportViewerOpen.value) {
     document.body.style.overflow = previousBodyOverflow
   }
-  // 离开页面即清空内存中的结算明文；设备私钥仍由浏览器安全存储保管。
+  // 离开页面即清空内存中的结算明文。
   clearSettlementPlaintext()
 })
 
@@ -633,7 +653,7 @@ async function bootstrapInternalPage() {
 
     accessToken.value = token
     await loadAll()
-    await prepareSettlementDevice()
+    await restoreSettlementUnlock()
     isUnlocked.value = true
   } catch (error) {
     bootstrapError.value = explainInternalDataError(error, 'read')
@@ -650,8 +670,13 @@ async function refreshAll() {
   try {
     accessToken.value = await getAccessToken() || accessToken.value
     await loadAll()
-    await prepareSettlementDevice()
-    setToolbarMessage('已刷新最新数据。')
+    if (settlementPassphrase.value) {
+      const ok = await decryptSettlementWithCurrentPassphrase()
+      if (!ok) setToolbarMessage(settlementUnlockError.value || '金额数据加载失败，请刷新重试。', true)
+      else setToolbarMessage('已刷新最新数据。')
+    } else {
+      setToolbarMessage('已刷新最新数据。')
+    }
   } catch (error) {
     setToolbarMessage(explainInternalDataError(error, 'read'), true)
   } finally {
@@ -659,25 +684,39 @@ async function refreshAll() {
   }
 }
 
-// ---- 结算设备密钥逻辑 ----
-async function decryptSettlementForCurrentDevice() {
+// ---- 站长口令解锁逻辑 ----
+async function decryptSettlementWithCurrentPassphrase({ silent = false } = {}) {
   clearSettlementPlaintext()
-  if (!settlementDevice.value) return
+  settlementUnlockError.value = ''
+  if (!settlementPassphrase.value) {
+    settlementKeyReady.value = false
+    return false
+  }
   try {
-    const dealResult = await decryptDealsSettlementWithDevice(
+    const dealResult = await decryptDealsSettlementWithPassphrase(
       deals.value,
-      settlementDevice.value
+      settlementPassphrase.value
     )
-    const summaryResult = await decryptDealsSettlementWithDevice(
+    const summaryResult = await decryptDealsSettlementWithPassphrase(
       opsSupportSummaries.value,
-      settlementDevice.value
+      settlementPassphrase.value
     )
     for (const [id, plain] of dealResult.result) settlementMap.set(id, plain)
     for (const [id, plain] of summaryResult.result) opsSummaryMap.set(id, plain)
     unauthorizedSettlementCount.value = dealResult.unauthorized.length + summaryResult.unauthorized.length
-  } catch {
+    settlementKeyReady.value = true
+    return true
+  } catch (error) {
     clearSettlementPlaintext()
-    setToolbarMessage('金额数据加载失败，请刷新重试。', true)
+    settlementKeyReady.value = false
+    settlementUnlockError.value = error?.message === 'SETTLEMENT_DECRYPT_FAILED'
+      ? '站长口令不正确。'
+      : '金额数据加载失败，请重试。'
+    if (silent) {
+      settlementPassphrase.value = ''
+      clearSettlementPassphrase()
+    }
+    return false
   }
 }
 
@@ -687,94 +726,40 @@ function clearSettlementPlaintext() {
   unauthorizedSettlementCount.value = 0
 }
 
-async function prepareSettlementDevice() {
-  try {
-    settlementDevice.value = await getSettlementDeviceKey(user.value?.id)
-    await decryptSettlementForCurrentDevice()
-  } catch {
-    settlementDevice.value = null
-    clearSettlementPlaintext()
-    setToolbarMessage('当前浏览器无法加载金额数据。', true)
+async function restoreSettlementUnlock() {
+  const stored = getStoredSettlementPassphrase()
+  if (!stored) {
+    settlementPassphrase.value = ''
+    settlementKeyReady.value = false
+    return
   }
+  settlementPassphrase.value = stored
+  await decryptSettlementWithCurrentPassphrase({ silent: true })
 }
 
-async function setupSettlementDevice() {
-  if (!user.value?.id || isSettingUpDevice.value) return
-  isSettingUpDevice.value = true
-  try {
-    settlementDevice.value = await createSettlementDeviceKey(
-      user.value.id,
-      getDefaultDeviceLabel()
-    )
-    downloadSettlementPublicKey()
-    await decryptSettlementForCurrentDevice()
-    setToolbarMessage('金额查看已启用。')
-  } catch {
-    setToolbarMessage('启用失败，请重试。', true)
-  } finally {
-    isSettingUpDevice.value = false
+async function submitSettlementUnlock() {
+  if (settlementUnlocking.value) return
+  const value = passphraseInput.value.trim()
+  if (!value) return
+  settlementUnlocking.value = true
+  settlementPassphrase.value = value
+  const ok = await decryptSettlementWithCurrentPassphrase()
+  if (ok) {
+    storeSettlementPassphrase(value)
+    passphraseInput.value = ''
+  } else {
+    settlementPassphrase.value = ''
+    clearSettlementPassphrase()
   }
+  settlementUnlocking.value = false
 }
 
-function downloadSettlementPublicKey() {
-  if (!settlementDevice.value) return
-  const config = toPublicDeviceConfig(settlementDevice.value)
-  const blob = new Blob([`${JSON.stringify(config, null, 2)}\n`], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `settlement-device-${config.kid.replace(/[^a-zA-Z0-9_-]/g, '_')}.public.json`
-  link.click()
-  URL.revokeObjectURL(url)
-}
-
-function downloadJsonFile(filename, payload) {
-  const blob = new Blob([`${JSON.stringify(payload, null, 2)}\n`], { type: 'application/json' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  link.click()
-  URL.revokeObjectURL(url)
-}
-
-function chooseRewrapPublicKey() {
-  rewrapFileInput.value?.click()
-}
-
-async function handleRewrapPublicKey(event) {
-  const file = event.target?.files?.[0]
-  if (!file || !settlementDevice.value || isRewrappingDevice.value) return
-  isRewrappingDevice.value = true
-  try {
-    const targetDevice = JSON.parse(await file.text())
-    if (!targetDevice?.kid || !targetDevice?.publicKeyJwk || !targetDevice?.label) {
-      throw new Error('SETTLEMENT_TARGET_DEVICE_INVALID')
-    }
-    const settlements = await rewrapDealsSettlementForDevice(
-      deals.value,
-      settlementDevice.value,
-      targetDevice
-    )
-    const summarySettlements = await rewrapDealsSettlementForDevice(
-      opsSupportSummaries.value,
-      settlementDevice.value,
-      targetDevice
-    )
-    const count = Object.keys(settlements).length + Object.keys(summarySettlements).length
-    downloadJsonFile(`settlement-rewrap-${targetDevice.kid.replace(/[^a-zA-Z0-9_-]/g, '_')}.json`, {
-      version: 1,
-      targetDevice,
-      settlements,
-      summarySettlements
-    })
-    setToolbarMessage(`已导出新设备授权凭证（${count} 条记录）。`)
-  } catch {
-    setToolbarMessage('新设备授权失败，请确认选择的文件正确。', true)
-  } finally {
-    isRewrappingDevice.value = false
-    if (event.target) event.target.value = ''
-  }
+function lockSettlement() {
+  clearSettlementPassphrase()
+  settlementPassphrase.value = ''
+  clearSettlementPlaintext()
+  settlementKeyReady.value = false
+  settlementUnlockError.value = ''
 }
 
 // ---- Filter options ----

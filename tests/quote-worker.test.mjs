@@ -9,12 +9,14 @@ const ENV = {
 }
 
 const VALID_CIPHER = JSON.stringify({
-  v: 2,
+  v: 3,
   alg: 'AES-256-GCM',
+  kdf: 'PBKDF2-SHA256',
+  iter: 310000,
+  salt: 'salt-value',
   iv: 'iv-value',
   ct: 'ct-value',
-  tag: 'tag-value',
-  recipients: [{ kid: 'device-1', alg: 'RSA-OAEP-256', ek: 'ek-value' }]
+  tag: 'tag-value'
 })
 
 function jsonResponse(data, status = 200) {
@@ -82,19 +84,10 @@ test('报价密文信封校验与行映射不泄露额外明文字段', () => {
   assert.equal(isValidQuoteCipher(VALID_CIPHER), true)
   assert.equal(isValidQuoteCipher(''), false)
   assert.equal(isValidQuoteCipher('not-json'), false)
-  assert.equal(isValidQuoteCipher(JSON.stringify({ ...JSON.parse(VALID_CIPHER), v: 1 })), false)
-  assert.equal(isValidQuoteCipher(JSON.stringify({ ...JSON.parse(VALID_CIPHER), recipients: [] })), false)
-  assert.equal(isValidQuoteCipher(JSON.stringify({
-    ...JSON.parse(VALID_CIPHER),
-    recipients: [
-      { kid: 'same', alg: 'RSA-OAEP-256', ek: 'a' },
-      { kid: 'same', alg: 'RSA-OAEP-256', ek: 'b' }
-    ]
-  })), false)
-  assert.equal(isValidQuoteCipher(JSON.stringify({
-    ...JSON.parse(VALID_CIPHER),
-    recipients: [{ kid: 'k', alg: 'RSA-OAEP-256' }]
-  })), false)
+  assert.equal(isValidQuoteCipher(JSON.stringify({ ...JSON.parse(VALID_CIPHER), v: 2 })), false)
+  assert.equal(isValidQuoteCipher(JSON.stringify({ ...JSON.parse(VALID_CIPHER), kdf: 'SHA-1' })), false)
+  assert.equal(isValidQuoteCipher(JSON.stringify({ ...JSON.parse(VALID_CIPHER), salt: '' })), false)
+  assert.equal(isValidQuoteCipher(JSON.stringify({ ...JSON.parse(VALID_CIPHER), iter: 0 })), false)
 
   const mapped = mapQuoteRow({
     id: 'q1',

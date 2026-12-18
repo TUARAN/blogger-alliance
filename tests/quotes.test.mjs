@@ -28,8 +28,7 @@ import {
   buildWechatMessage
 } from '../src/utils/quoteExports.js'
 import {
-  addRecipientsToQuoteEnvelope,
-  decryptSettlementWithDevice,
+  decryptSettlementWithPassphrase,
   parseSettlementEnvelope,
   sealQuotePayload
 } from '../src/utils/settlementCrypto.js'
@@ -347,45 +346,22 @@ test('品牌历史、博主历史、复制新一期与报价文案隔离内部�
   assert.notEqual(copy.rows[0].key, quoted.rows[0].key)
 })
 
-test('设备多收件人加密往返、未授权拒绝、篡改拒绝与新设备追加授权', async () => {
-  async function makeDevice(kid) {
-    const pair = await crypto.subtle.generateKey(
-      { name: 'RSA-OAEP', modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' },
-      false,
-      ['encrypt', 'decrypt']
-    )
-    return {
-      kid,
-      userId: `user-${kid}`,
-      label: `设备 ${kid}`,
-      publicKeyJwk: await crypto.subtle.exportKey('jwk', pair.publicKey),
-      privateKey: pair.privateKey
-    }
-  }
-  const device1 = await makeDevice('device-1')
-  const device2 = await makeDevice('device-2')
-  const device3 = await makeDevice('device-3')
+test('报价口令加密往返、错误口令拒绝与篡改拒绝', async () => {
+  const passphrase = 'station-passphrase-test'
   const payload = {
     brand: 'SecretBrand',
     internalNotes: 'SECRET_QUOTE_NOTE',
     rows: [{ name: '甲', price: '100', cost: '37.77' }],
     rounds: []
   }
-  const sealed = await sealQuotePayload(payload, [device1, device2])
+  const sealed = await sealQuotePayload(payload, passphrase)
   assert.equal(typeof sealed, 'string')
   assert.ok(!sealed.includes('SecretBrand'))
   assert.ok(!sealed.includes('37.77'))
   assert.ok(!sealed.includes('SECRET_QUOTE_NOTE'))
-  assert.equal(parseSettlementEnvelope(sealed).recipients.length, 2)
+  assert.equal(parseSettlementEnvelope(sealed).v, 3)
 
-  assert.deepEqual(await decryptSettlementWithDevice(sealed, device1), payload)
-  assert.deepEqual(await decryptSettlementWithDevice(sealed, device2), payload)
-  await assert.rejects(decryptSettlementWithDevice(sealed, device3), /SETTLEMENT_DEVICE_NOT_AUTHORIZED/)
-  await assert.rejects(decryptSettlementWithDevice({ ...JSON.parse(sealed), tag: 'AAAA' }, device1))
-
-  const shared = await addRecipientsToQuoteEnvelope(sealed, device1, [device1, device2, device3])
-  assert.equal(parseSettlementEnvelope(shared).recipients.length, 3)
-  assert.deepEqual(await decryptSettlementWithDevice(shared, device3), payload)
-  const sameAgain = await addRecipientsToQuoteEnvelope(shared, device1, [device1, device2, device3])
-  assert.equal(sameAgain, shared)
+  assert.deepEqual(await decryptSettlementWithPassphrase(sealed, passphrase), payload)
+  await assert.rejects(decryptSettlementWithPassphrase(sealed, 'wrong-passphrase'), /SETTLEMENT_DECRYPT_FAILED/)
+  await assert.rejects(decryptSettlementWithPassphrase({ ...JSON.parse(sealed), tag: 'AAAA' }, passphrase))
 })

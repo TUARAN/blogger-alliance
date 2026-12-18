@@ -4,19 +4,22 @@ import crypto from 'node:crypto'
  * 结算字段信封。
  *
  * v1（历史）：PBKDF2(passphrase) -> AES-256-GCM。
- * v2（当前）：随机 AES-256-GCM 数据密钥；数据密钥分别用每台站长设备的
- * RSA-OAEP-SHA256 公钥包装。服务端、数据库和 Git 始终只持有密文与公钥。
+ * v2（历史）：RSA 设备收件人信封，已停止使用。
+ * v3（当前）：PBKDF2-SHA256(passphrase) -> AES-256-GCM，任何设备输入站长口令即可解密。
  */
 
 export const LEGACY_ENVELOPE_VERSION = 1
-export const ENVELOPE_VERSION = 2
+export const DEVICE_ENVELOPE_VERSION = 2
+export const ENVELOPE_VERSION = 3
 export const ALG = 'AES-256-GCM'
 export const LEGACY_KDF = 'PBKDF2-SHA256'
+export const KDF = 'PBKDF2-SHA256'
 export const WRAP_ALG = 'RSA-OAEP-256'
-export const ITERATIONS = 210000
+export const LEGACY_ITERATIONS = 210000
+export const ITERATIONS = 310000
+export const DEFAULT_KDF_SALT = Buffer.from('blogger-alliance:settlement:v3', 'utf8')
 
 const KEY_LENGTH = 32
-const SALT_LENGTH = 16
 const IV_LENGTH = 12
 
 function toBase64(value) {
@@ -39,17 +42,17 @@ function parseEnvelope(raw) {
   }
 }
 
-function deriveLegacyKey(passphrase, salt, iterations = ITERATIONS) {
+function deriveKey(passphrase, salt, iterations = ITERATIONS) {
+  if (!passphrase) throw new Error('SETTLEMENT_PASSPHRASE_REQUIRED')
   return crypto.pbkdf2Sync(String(passphrase), salt, iterations, KEY_LENGTH, 'sha256')
 }
 
-function encryptAesGcm(payload) {
-  const key = crypto.randomBytes(KEY_LENGTH)
+function encryptAesGcm(payload, key) {
   const iv = crypto.randomBytes(IV_LENGTH)
   const cipher = crypto.createCipheriv('aes-256-gcm', key, iv)
   const plaintext = Buffer.from(JSON.stringify(payload), 'utf8')
   const ct = Buffer.concat([cipher.update(plaintext), cipher.final()])
-  return { key, iv, ct, tag: cipher.getAuthTag() }
+  return { iv, ct, tag: cipher.getAuthTag() }
 }
 
 function decryptAesGcm({ key, iv, ct, tag }) {
@@ -58,98 +61,32 @@ function decryptAesGcm({ key, iv, ct, tag }) {
   return Buffer.concat([decipher.update(ct), decipher.final()])
 }
 
-/** 仅供旧数据迁移。新结算不得继续使用口令信封。 */
-export function encryptLegacySettlement(payload, passphrase) {
+export function encryptSettlement(payload, passphrase) {
   if (!passphrase) throw new Error('SETTLEMENT_PASSPHRASE_REQUIRED')
-  const salt = crypto.randomBytes(SALT_LENGTH)
-  const iv = crypto.randomBytes(IV_LENGTH)
-  const key = deriveLegacyKey(passphrase, salt)
-  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv)
-  const plaintext = Buffer.from(JSON.stringify(payload), 'utf8')
-  const ct = Buffer.concat([cipher.update(plaintext), cipher.final()])
-
-  return JSON.stringify({
-    v: LEGACY_ENVELOPE_VERSION,
-    alg: ALG,
-    kdf: LEGACY_KDF,
-    iter: ITERATIONS,
-    salt: toBase64(salt),
-    iv: toBase64(iv),
-    ct: toBase64(ct),
-    tag: toBase64(cipher.getAuthTag())
-  })
-}
-
-/**
- * 使用已登记设备的公钥加密结算。
- * @param {object} payload
- * @param {{kid:string,userId?:string,label?:string,publicKeyJwk:object}[]} recipients
- */
-export function encryptSettlement(payload, recipients) {
-  const active = Array.isArray(recipients) ? recipients.filter(Boolean) : []
-  if (active.length === 0) throw new Error('SETTLEMENT_DEVICE_PUBLIC_KEY_REQUIRED')
-
-  const { key, iv, ct, tag } = encryptAesGcm(payload)
-  const wrappedRecipients = active.map((recipient) => {
-    if (!recipient.kid || !recipient.publicKeyJwk) {
-      throw new Error('SETTLEMENT_DEVICE_PUBLIC_KEY_INVALID')
-    }
-    const publicKey = crypto.createPublicKey({ key: recipient.publicKeyJwk, format: 'jwk' })
-    const wrappedKey = crypto.publicEncrypt(
-      { key: publicKey, oaepHash: 'sha256', padding: crypto.constants.RSA_PKCS1_OAEP_PADDING },
-      key
-    )
-    return {
-      kid: String(recipient.kid),
-      ...(recipient.userId ? { userId: String(recipient.userId) } : {}),
-      ...(recipient.label ? { label: String(recipient.label) } : {}),
-      alg: WRAP_ALG,
-      ek: toBase64(wrappedKey)
-    }
-  })
-
+  const key = deriveKey(passphrase, DEFAULT_KDF_SALT, ITERATIONS)
+  const { iv, ct, tag } = encryptAesGcm(payload, key)
   return JSON.stringify({
     v: ENVELOPE_VERSION,
     alg: ALG,
+    kdf: KDF,
+    iter: ITERATIONS,
+    salt: toBase64(DEFAULT_KDF_SALT),
     iv: toBase64(iv),
     ct: toBase64(ct),
-    tag: toBase64(tag),
-    recipients: wrappedRecipients
+    tag: toBase64(tag)
   })
 }
 
-/** 仅供旧数据迁移和测试。 */
-export function decryptLegacySettlement(raw, passphrase) {
+export function decryptSettlement(raw, passphrase) {
   const envelope = parseEnvelope(raw)
-  if (!envelope || envelope.v !== LEGACY_ENVELOPE_VERSION) {
-    throw new Error('SETTLEMENT_LEGACY_ENVELOPE_REQUIRED')
+  if (!envelope) throw new Error('SETTLEMENT_ENVELOPE_MALFORMED')
+  if (envelope.v === DEVICE_ENVELOPE_VERSION) throw new Error('SETTLEMENT_DEVICE_MIGRATION_REQUIRED')
+  if (envelope.v !== LEGACY_ENVELOPE_VERSION && envelope.v !== ENVELOPE_VERSION) {
+    throw new Error('SETTLEMENT_ENVELOPE_MALFORMED')
   }
   if (!passphrase) throw new Error('SETTLEMENT_PASSPHRASE_REQUIRED')
 
-  const key = deriveLegacyKey(passphrase, fromBase64(envelope.salt), Number(envelope.iter))
-  const plaintext = decryptAesGcm({
-    key,
-    iv: fromBase64(envelope.iv),
-    ct: fromBase64(envelope.ct),
-    tag: fromBase64(envelope.tag)
-  })
-  return JSON.parse(plaintext.toString('utf8'))
-}
-
-/** 仅供自动化测试；生产浏览器私钥不可导出。 */
-export function decryptSettlementWithPrivateKey(raw, kid, privateKeyJwk) {
-  const envelope = parseEnvelope(raw)
-  if (!envelope || envelope.v !== ENVELOPE_VERSION) {
-    throw new Error('SETTLEMENT_DEVICE_ENVELOPE_REQUIRED')
-  }
-  const recipient = envelope.recipients.find((item) => item?.kid === kid)
-  if (!recipient) throw new Error('SETTLEMENT_DEVICE_NOT_AUTHORIZED')
-
-  const privateKey = crypto.createPrivateKey({ key: privateKeyJwk, format: 'jwk' })
-  const key = crypto.privateDecrypt(
-    { key: privateKey, oaepHash: 'sha256', padding: crypto.constants.RSA_PKCS1_OAEP_PADDING },
-    fromBase64(recipient.ek)
-  )
+  const key = deriveKey(passphrase, fromBase64(envelope.salt), Number(envelope.iter))
   const plaintext = decryptAesGcm({
     key,
     iv: fromBase64(envelope.iv),
@@ -168,22 +105,28 @@ export function isLegacyEnvelope(raw) {
 }
 
 export function isDeviceEnvelope(raw) {
-  return getEnvelopeVersion(raw) === ENVELOPE_VERSION && isValidEnvelope(raw)
+  return getEnvelopeVersion(raw) === DEVICE_ENVELOPE_VERSION && isValidEnvelope(raw)
+}
+
+export function isPassphraseEnvelope(raw) {
+  const version = getEnvelopeVersion(raw)
+  return (version === LEGACY_ENVELOPE_VERSION || version === ENVELOPE_VERSION) && isValidEnvelope(raw)
 }
 
 export function isValidEnvelope(raw) {
   const envelope = parseEnvelope(raw)
   if (!envelope || envelope.alg !== ALG) return false
 
-  if (envelope.v === LEGACY_ENVELOPE_VERSION) {
-    return envelope.kdf === LEGACY_KDF
-      && Number.isFinite(Number(envelope.iter))
-      && [envelope.salt, envelope.iv, envelope.ct, envelope.tag].every(
-        (value) => typeof value === 'string' && value.length > 0
-      )
+  if (envelope.v === LEGACY_ENVELOPE_VERSION || envelope.v === ENVELOPE_VERSION) {
+    const fieldsValid = [envelope.salt, envelope.iv, envelope.ct, envelope.tag].every(
+      (value) => typeof value === 'string' && value.length > 0
+    )
+    const kdfValid = envelope.kdf === KDF || envelope.kdf === LEGACY_KDF
+    const iterationsValid = Number.isFinite(Number(envelope.iter)) && Number(envelope.iter) > 0
+    return fieldsValid && kdfValid && iterationsValid
   }
 
-  if (envelope.v === ENVELOPE_VERSION) {
+  if (envelope.v === DEVICE_ENVELOPE_VERSION) {
     const recipientsValid = Array.isArray(envelope.recipients)
       && envelope.recipients.length > 0
       && envelope.recipients.every((recipient) => (
