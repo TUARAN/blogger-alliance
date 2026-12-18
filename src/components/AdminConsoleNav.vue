@@ -24,7 +24,7 @@ function isActive(item) {
         v-for="item in links"
         :key="item.to"
         :to="item.to"
-        class="inline-flex min-h-10 items-center rounded-lg px-3 text-sm font-semibold transition-colors"
+        class="inline-flex min-h-10 w-28 items-center justify-center rounded-lg px-3 text-sm font-semibold transition-colors"
         :class="isActive(item) ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
       >
         {{ item.label }}
