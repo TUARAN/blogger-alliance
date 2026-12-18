@@ -10,5 +10,5 @@
   "updatedAt": "2026.12.01",
   "reportCooperationId": "",
   "muted": false,
-  "settlement": null
+  "settlement": "{\"v\":3,\"alg\":\"AES-256-GCM\",\"kdf\":\"PBKDF2-SHA256\",\"iter\":310000,\"salt\":\"YmxvZ2dlci1hbGxpYW5jZTpzZXR0bGVtZW50OnYz\",\"iv\":\"IHTB4GqcWnw3JYry\",\"ct\":\"JukY4y8uCjHWr+KcwVo7W+2YXQNJ45abnQ+9z5VPvP46ZoLxxgeQ9TU7fKsqLT15b6QwcBVmrf9NiDFu/gVCtxLbtW6QH0LI53DWCkGRNH3NBbczePOnzVBhN189Wjv9mY6nTbacOqfyAyCo2wSvSveCNA4HdgV0txcmv9NTykUhYo2cSsu37TeKqxsId3aVInq/m0YxYS55zOPuGO0OINWQj2dDLTT74+bY1n7WdcXtjYg5rmoA\",\"tag\":\"3KOO4T7vwBsTRc2inBfzwA==\"}"
 }
