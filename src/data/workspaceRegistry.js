@@ -1,3 +1,5 @@
+import { ARAN_DISTRIBUTOR_URL, SYNCBLOG_ORIGIN } from './externalTools.js'
+
 /**
  * 联盟中心命名约定：
  * - 分区：公开资源 / 成员入口 / 管理工具
@@ -112,16 +114,31 @@ export const WORKSPACE_SECTIONS = [
       {
         id: 'syncblog',
         title: '同步分发',
-        description: 'syncblog.cn 多平台内容同步与分发，配合台账录入独立报告。',
+        description: '多平台内容同步与分发（2aran.com），配合台账录入独立报告。',
         tag: '外部工具',
         icon: '🔄',
         external: true,
-        href: 'https://syncblog.cn',
+        href: SYNCBLOG_ORIGIN,
         theme: {
           shadow: 'shadow-violet-100/40',
           icon: 'bg-violet-100',
           tag: 'bg-violet-50 text-violet-700',
           cta: 'text-violet-700'
+        }
+      },
+      {
+        id: 'aran-distributor',
+        title: '东尼分发',
+        description: '站长任务台与多平台分发 Skill，已集成在 2aran.com 工具站。',
+        tag: '外部工具',
+        icon: '📣',
+        external: true,
+        href: ARAN_DISTRIBUTOR_URL,
+        theme: {
+          shadow: 'shadow-fuchsia-100/40',
+          icon: 'bg-fuchsia-100',
+          tag: 'bg-fuchsia-50 text-fuchsia-700',
+          cta: 'text-fuchsia-700'
         }
       }
     ]

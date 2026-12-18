@@ -717,12 +717,12 @@ function statusClass(status) {
             </p>
             <div class="mt-5 flex flex-wrap gap-2">
               <a
-                href="https://syncblog.cn"
+                :href="CLOUD_PROMO_CONTACT.syncblogHome"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="inline-flex h-9 items-center rounded-lg bg-violet-600 px-3 text-sm font-semibold text-white hover:bg-violet-700"
               >
-                打开 SyncBlog ↗
+                打开同步分发 ↗
               </a>
               <a
                 :href="CLOUD_PROMO_CONTACT.syncblogStats"
@@ -731,6 +731,14 @@ function statusClass(status) {
                 class="inline-flex h-9 items-center rounded-lg border border-violet-200 bg-white px-3 text-sm font-semibold text-violet-800 hover:bg-violet-50"
               >
                 查看统计 ↗
+              </a>
+              <a
+                :href="CLOUD_PROMO_CONTACT.aranDistributor"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex h-9 items-center rounded-lg border border-fuchsia-200 bg-white px-3 text-sm font-semibold text-fuchsia-800 hover:bg-fuchsia-50"
+              >
+                东尼分发 Skill ↗
               </a>
             </div>
           </div>

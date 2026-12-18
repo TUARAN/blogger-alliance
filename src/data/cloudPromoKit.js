@@ -1,9 +1,15 @@
+import { ARAN_DISTRIBUTOR_URL, SYNCBLOG_ORIGIN } from './externalTools.js'
+
+export { ARAN_DISTRIBUTOR_URL, SYNCBLOG_ORIGIN }
+
 export const CLOUD_PROMO_CONTACT = {
   wechat: 'atar24',
   landingPath: '/cloudcost',
   landingOrigin: 'https://blogger-alliance.cn',
   servicePath: '/tob/services/cloud-cost',
-  syncblogStats: 'https://syncblog.cn/stats'
+  syncblogHome: SYNCBLOG_ORIGIN,
+  syncblogStats: `${SYNCBLOG_ORIGIN}/stats`,
+  aranDistributor: ARAN_DISTRIBUTOR_URL
 }
 
 export const CLOUD_PROMO_PITCH =

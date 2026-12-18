@@ -17,6 +17,7 @@ export const casesHubItems = [
     path: '/cases/tweet',
     servicePath: caseServicePaths.tweet,
     isMock: false,
+    hot: true,
     badge: '真实呈现',
     blurb: '写文流程、分发协作、数据报告与 GEO 展示的完整推文合作呈现。',
     proofPoints: ['原帖链接回传', '发布数据截图', 'GEO 结果展示'],

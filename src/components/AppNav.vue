@@ -3,8 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 const navLinks = [
-  { label: '介绍', to: '/tob/services', matchPrefix: '/tob/services' },
-  { label: '案例', to: '/cases', matchPrefix: '/cases' },
+  { label: '合作案例', to: '/cases', matchPrefix: '/cases', highlight: true },
   { label: '联盟中心', to: '/workspace', matchPrefix: '/workspace' }
 ]
 
@@ -50,22 +49,23 @@ const activeLinkLabels = computed(() => {
         </div>
 
         <div class="flex min-w-0 items-center gap-4 ml-4 md:ml-8 lg:ml-10">
-          <div class="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
+          <div class="hidden items-center gap-3 text-sm font-medium text-slate-600 md:flex">
             <router-link
               v-for="item in navLinks"
               :key="item.label"
               :to="item.to"
               :aria-current="activeLinkLabels[item.label] ? 'page' : undefined"
-              class="relative inline-flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-slate-900 after:absolute after:-bottom-1.5 after:left-0 after:h-px after:w-0 after:bg-slate-900 after:transition-all hover:after:w-full"
-              :class="activeLinkLabels[item.label] ? 'text-slate-900 after:w-full' : ''"
+              class="relative inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
+              :class="item.highlight
+                ? 'rounded-full bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2 text-white shadow-sm shadow-indigo-200/70 hover:from-indigo-700 hover:to-violet-700 hover:text-white'
+                : 'px-2 py-2 hover:text-slate-900 after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-0 after:bg-slate-900 after:transition-all hover:after:w-full'"
             >
               <span>{{ item.label }}</span>
               <span
-                v-if="item.badge"
-                class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-amber-800"
-              >
-                {{ item.badge }}
-              </span>
+                v-if="item.highlight"
+                class="text-[11px] font-semibold leading-none text-white/80"
+                aria-hidden="true"
+              >→</span>
             </router-link>
           </div>
           <slot name="links"></slot>
@@ -103,16 +103,12 @@ const activeLinkLabels = computed(() => {
           :key="item.label"
           :to="item.to"
           :aria-current="activeLinkLabels[item.label] ? 'page' : undefined"
-          class="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-slate-950"
-          :class="activeLinkLabels[item.label] ? 'bg-slate-100 text-slate-950' : ''"
+          class="flex min-h-11 items-center rounded-lg px-3 text-sm font-medium transition-colors"
+          :class="item.highlight
+            ? 'my-1 justify-center bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm shadow-indigo-200/70'
+            : 'text-slate-700 hover:bg-slate-50 hover:text-slate-950'"
         >
           <span>{{ item.label }}</span>
-          <span
-            v-if="item.badge"
-            class="ml-2 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-amber-800"
-          >
-            {{ item.badge }}
-          </span>
         </router-link>
         <div class="mt-2 border-t border-slate-200/70 pt-2 md:hidden">
           <AuthNavActions variant="mobile" />
