@@ -84,7 +84,7 @@ const openSourceComponents = [
             </span>
           </div>
 
-          <ol class="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <ol class="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
             <li
               v-for="(item, index) in flywheelSteps"
               :key="item.step"

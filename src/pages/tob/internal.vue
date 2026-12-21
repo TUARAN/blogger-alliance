@@ -2,7 +2,7 @@
   <div class="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
     <AppNav />
 
-    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 md:py-10">
+    <section :class="[SITE_CONTENT_SHELL, 'py-8 md:py-10']">
       <div class="mb-5 md:mb-6 flex flex-col md:flex-row md:items-end md:justify-between gap-3">
         <div>
           <h1 class="text-2xl md:text-3xl font-bold text-gray-900">数据台账</h1>
@@ -438,6 +438,7 @@
 <script setup>
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import AppNav from '../../components/AppNav.vue'
+import { SITE_CONTENT_SHELL } from '../../constants/siteLayout.js'
 import LedgerActivityHeatmap from '../../components/LedgerActivityHeatmap.vue'
 import { useAuth } from '../../composables/useAuth.js'
 import { AUTH_COPY } from '../../utils/authMessages.js'
