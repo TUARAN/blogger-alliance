@@ -46,7 +46,8 @@ const emit = defineEmits(['link-click', 'request-platforms', 'avatar-error'])
                 <div class="flex-shrink-0 h-10 w-10">
                   <img
                     class="h-10 w-10 rounded-full border border-gray-200 object-cover"
-                    :src="blogger.avatar"
+                    :src="blogger.avatar || blogger.illustration"
+                    referrerpolicy="no-referrer"
                     :alt="blogger.name"
                     :data-fallback-avatar="fallbackAvatarFor(blogger.name)"
                     loading="lazy"

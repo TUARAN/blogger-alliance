@@ -107,7 +107,7 @@ export const bloggersData = [
   {
     id: 6,
     name: '战场小包',
-    avatar: 'https://api.dicebear.com/7.x/pixel-art/svg?seed=zhanchangxiaobao&backgroundColor=f4e4bc',
+    illustration: '/avatars/adventurer.webp',
     introduction: '前端开发工程师，多平台活跃博主，专注于技术分享和社区建设',
     followers: '10K+',
     socialAccounts: [
@@ -124,7 +124,7 @@ export const bloggersData = [
   {
     id: 8,
     name: 'XiaomingX',
-    avatar: 'https://api.dicebear.com/7.x/pixel-art/svg?seed=cloud&backgroundColor=00ced1',
+    illustration: '/avatars/sunset.webp',
     introduction: '多平台技术博主、掘金5级、文章800+篇、阅读量580万+、云原生架构师',
     followers: '23.3K+',
     socialAccounts: [
@@ -233,7 +233,7 @@ export const bloggersData = [
   {
     id: 14,
     name: '摸鱼的春哥',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=chunge&backgroundColor=F2F5F9',
+    illustration: '/avatars/koi.webp',
     introduction: '掘金签约作者，分享实用编程技巧与职场成长故事，致力于陪伴开发者稳步进阶。',
     followers: '8.2K+',
     socialAccounts: [
@@ -248,7 +248,7 @@ export const bloggersData = [
   {
     id: 15,
     name: '法医',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=fayi&backgroundColor=E8F7FF',
+    illustration: '/avatars/detective.webp',
     introduction: '聚焦后端与安全方向的技术作者，擅长将复杂知识拆解为通俗易懂的教程。',
     followers: '10K+',
     socialAccounts: [
@@ -263,7 +263,7 @@ export const bloggersData = [
   {
     id: 16,
     name: '六月暴雪飞梨花',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=liuhua&backgroundColor=FFF2F8',
+    illustration: '/avatars/blossoms.webp',
     introduction: '云原生方向创作者，专注分享工程实践与架构经验，用真实案例帮助开发者成长。',
     followers: '7K+',
     socialAccounts: [
@@ -278,7 +278,7 @@ export const bloggersData = [
   {
     id: 17,
     name: '是小刘',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=shixiaoliu&backgroundColor=E9F0FF',
+    illustration: '/avatars/glasses.webp',
     introduction: '全栈方向自媒体人，从真实项目提炼经验，关注开发效率与工程质量。',
     followers: '3.1K+',
     socialAccounts: [
@@ -293,7 +293,7 @@ export const bloggersData = [
   {
     id: 18,
     name: '百里落云',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=baililuoyun&backgroundColor=F1F7ED',
+    illustration: '/avatars/mountains.webp',
     introduction: '全栈工程师，活跃于掘金、InfoQ 与视频平台，输出工程实践与职业成长思考。',
     followers: '3K+',
     socialAccounts: [
@@ -308,7 +308,7 @@ export const bloggersData = [
   {
     id: 19,
     name: '黑心萝卜三条杠',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=luobu&backgroundColor=FFF5E9',
+    illustration: '/avatars/radish.webp',
     introduction: '持续输出前端实践与项目复盘，擅长用图表和案例讲解复杂问题。',
     followers: '12K+',
     socialAccounts: [
@@ -323,7 +323,7 @@ export const bloggersData = [
   {
     id: 20,
     name: '阿杰的人生路',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=authorJ&backgroundColor=EEF2FF',
+    illustration: '/avatars/hiker.webp',
     introduction: '专注现代 Web 技术的创作者，关注效率工具与开发者成长。',
     followers: '3.1K+',
     socialAccounts: [
@@ -338,7 +338,7 @@ export const bloggersData = [
   {
     id: 21,
     name: '图图',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=tutu&backgroundColor=F8F5FF',
+    illustration: '/avatars/rabbit.webp',
     introduction: '偏爱云开发与小程序生态的工程师，分享最新实战案例与思路。',
     followers: '3K+',
     socialAccounts: [
@@ -354,7 +354,7 @@ export const bloggersData = [
   {
     id: 22,
     name: '周帅帅',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=zhoushuaishuai&backgroundColor=EAFBF3',
+    illustration: '/avatars/manga.webp',
     introduction: '记录职场和编程的双重成长，分享真实经验与高效学习方式。',
     followers: '2.6K+',
     socialAccounts: [
@@ -369,7 +369,7 @@ export const bloggersData = [
   {
     id: 23,
     name: '奶糖(肥晨)',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=naitang&backgroundColor=FFF3F0',
+    illustration: '/avatars/kitten.webp',
     introduction: '偏爱分享前端与职场话题的技术自媒体，拥有多篇高赞掘金文章。',
     followers: '44K+',
     socialAccounts: [
@@ -384,7 +384,7 @@ export const bloggersData = [
   {
     id: 25,
     name: '前端图形(Fly)',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=fly&backgroundColor=EEF8FF',
+    illustration: '/avatars/knot.webp',
     introduction: '专注前端可视化与 WebGL 的工程师，分享复杂图形的实现心得。',
     followers: '6.0K+',
     socialAccounts: [
@@ -399,7 +399,7 @@ export const bloggersData = [
   {
     id: 26,
     name: '浪里行舟',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=langli&backgroundColor=F1F1FF',
+    illustration: '/avatars/sailboat.webp',
     introduction: '深耕后端与架构的资深工程师，输出高质量的技术沉淀与行业洞察。',
     followers: '47K+',
     socialAccounts: [
@@ -414,7 +414,7 @@ export const bloggersData = [
   {
     id: 28,
     name: '小虚竹',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=zhuxiao&backgroundColor=EFFFF7',
+    illustration: '/avatars/bamboo.webp',
     introduction: '多平台高能作者，聚焦后端与云原生，输出深入浅出的实践文章。',
     followers: '160K+',
     socialAccounts: [
@@ -429,7 +429,7 @@ export const bloggersData = [
   {
     id: 30,
     name: '代码AI弗森',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=aifusen&backgroundColor=FFF7E8',
+    illustration: '/avatars/basketball.webp',
     introduction: '专注 AI 代码助手与自动化实践，帮助开发者提升编码效率。',
     followers: '3.5K+',
     socialAccounts: [
@@ -444,7 +444,7 @@ export const bloggersData = [
   {
     id: 31,
     name: 'kingssed',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=kingssed&backgroundColor=F4F1FF',
+    illustration: '/avatars/crown.webp',
     introduction: '将技术与商业洞察相结合的内容创作者，擅长故事化表达产品价值。',
     followers: '70K+',
     socialAccounts: [
@@ -479,7 +479,7 @@ export const bloggersData = [
   {
     id: 33,
     name: '木偶',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=muou&backgroundColor=FFF5F5',
+    illustration: '/avatars/puppet.webp',
     introduction: '坚持原创的资深技术博主，长期深耕后端与数据结构领域。',
     followers: '70K+',
     socialAccounts: [
@@ -494,7 +494,7 @@ export const bloggersData = [
   {
     id: 34,
     name: '是Dream呀',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=dreamya&backgroundColor=EEFDF4',
+    illustration: '/avatars/moon.webp',
     introduction: '专注分享全栈与产品实战的创作者，擅长用故事化语言传递技术价值。',
     followers: '100K+',
     socialAccounts: [
@@ -509,7 +509,7 @@ export const bloggersData = [
   {
     id: 35,
     name: '不如摸鱼去',
-    avatar: 'https://api.dicebear.com/9.x/identicon/svg?seed=burumoyuqu',
+    illustration: '/avatars/clownfish.webp',
     introduction: '专注前端技术与AI编程知识的分享，多平台创作者，uni-app开源组件库wot-ui作者。',
     followers: '4K+',
     socialAccounts: [
@@ -567,7 +567,7 @@ export const bloggersData = [
   {
     id: 37,
     name: 'AI 你放心',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=ai_you_fangxin&backgroundColor=F2F5F9',
+    illustration: '/avatars/robot.webp',
     introduction: '小红书创作者，专注编程技术方向内容输出。',
     followers: '10K+',
     socialAccounts: [
@@ -582,7 +582,7 @@ export const bloggersData = [
   {
     id: 38,
     name: '技术机觉授',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=jishu_jijueshou&backgroundColor=F2F5F9',
+    illustration: '/avatars/owl.webp',
     introduction: '小红书创作者，聚焦 AI 大模型方向，偏应用与实践分享。',
     followers: '10K+',
     socialAccounts: [
@@ -597,7 +597,7 @@ export const bloggersData = [
   {
     id: 39,
     name: '艾伦的AI课堂',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=allen_ai_class&backgroundColor=F2F5F9',
+    illustration: '/avatars/fox.webp',
     introduction: '小红书创作者，专注 AI 大模型学习与实操内容。',
     followers: '10K+',
     socialAccounts: [
@@ -612,7 +612,7 @@ export const bloggersData = [
   {
     id: 40,
     name: 'K总科技洞见',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=kzong_tech&backgroundColor=F2F5F9',
+    illustration: '/avatars/chip.webp',
     introduction: '小红书创作者，关注 AI 大模型趋势与技术洞见。',
     followers: '2K+',
     socialAccounts: [
@@ -627,7 +627,7 @@ export const bloggersData = [
   {
     id: 41,
     name: '图说IT',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=tushuo_it&backgroundColor=F2F5F9',
+    illustration: '/avatars/shapes.webp',
     introduction: '小红书创作者，偏图解风格输出 AI 大模型相关内容。',
     followers: '1K+',
     socialAccounts: [
@@ -642,7 +642,7 @@ export const bloggersData = [
   {
     id: 42,
     name: '虫虫的Ai学习笔记',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=chongchong_ai_notes&backgroundColor=F2F5F9',
+    illustration: '/avatars/caterpillar.webp',
     introduction: '小红书创作者，记录 AI 大模型学习笔记与实操过程。',
     followers: '1K+',
     socialAccounts: [
@@ -657,7 +657,7 @@ export const bloggersData = [
   {
     id: 43,
     name: '一点一木',
-    avatar: 'https://api.dicebear.com/7.x/identicon/svg?seed=yidianyimu_chnjames&backgroundColor=F2F5F9',
+    illustration: '/avatars/tree.webp',
     introduction: '掘金优秀创作者，多平台技术博主；文章200余篇、阅读量150万+；长期分享前端工程与 AI Agent 落地实践',
     followers: '6K+',
     socialAccounts: [

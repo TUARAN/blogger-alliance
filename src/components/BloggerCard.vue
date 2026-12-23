@@ -30,7 +30,8 @@ const emit = defineEmits(['toggle-expanded', 'link-click', 'request-platforms', 
       <div class="mb-4">
         <div class="flex justify-center">
           <img
-            :src="blogger.avatar"
+            :src="blogger.avatar || blogger.illustration"
+            referrerpolicy="no-referrer"
             :alt="blogger.name"
             :data-fallback-avatar="fallbackAvatar"
             loading="lazy"

@@ -520,13 +520,7 @@ const isKOC = (followersStr) => {
   return value > 0 && value <= KOL_THRESHOLD
 }
 
-const hasExplicitAvatar = (blogger) => {
-  const avatar = blogger?.avatar
-  if (typeof avatar !== 'string') return false
-  const trimmed = avatar.trim()
-  if (!trimmed) return false
-  return !trimmed.includes('dicebear.com')
-}
+const hasExplicitAvatar = (blogger) => Boolean(blogger.avatar?.trim())
 
 const toggleExpanded = (bloggerId) => {
   const index = expandedBloggers.value.indexOf(bloggerId)
