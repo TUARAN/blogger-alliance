@@ -199,20 +199,20 @@
           <!-- Main ledger table -->
           <div class="rounded-2xl border border-indigo-100 bg-white shadow-sm overflow-hidden">
           <div class="overflow-x-auto">
-            <table class="w-full min-w-[1080px] table-fixed text-sm">
+            <table class="w-max min-w-full text-sm">
               <thead class="bg-indigo-50/80 text-gray-700">
                 <tr>
                   <th class="w-9 px-2 py-3"></th>
-                  <th class="w-[12%] px-3 py-3 text-left text-xs font-semibold">合作编码</th>
-                  <th class="w-[9%] px-3 py-3 text-left text-xs font-semibold">品牌</th>
-                  <th class="w-[9%] px-3 py-3 text-left text-xs font-semibold">合作内容</th>
-                  <th class="w-[11%] px-3 py-3 text-left text-xs font-semibold">当前进度</th>
-                  <th class="w-[18%] px-3 py-3 text-left text-xs font-semibold">备注</th>
-                  <th class="w-[8%] px-3 py-3 text-left text-xs font-semibold">推荐人</th>
-                  <th class="w-[10%] px-3 py-3 text-left text-xs font-semibold">承接人</th>
-                  <th class="w-[9%] px-3 py-3 text-left text-xs font-semibold">最近沟通</th>
-                  <th class="w-[6%] px-3 py-3 text-center text-xs font-semibold">报告</th>
-                  <th class="w-[8%] px-3 py-3 text-center text-xs font-semibold">操作</th>
+                  <th class="min-w-[10.5rem] max-w-[14rem] px-3 py-3 text-left text-xs font-semibold">合作编码</th>
+                  <th class="min-w-[4.5rem] px-3 py-3 text-left text-xs font-semibold">品牌</th>
+                  <th class="min-w-[5.5rem] px-3 py-3 text-left text-xs font-semibold">合作内容</th>
+                  <th class="min-w-[7rem] px-3 py-3 text-left text-xs font-semibold">当前进度</th>
+                  <th class="min-w-[12rem] max-w-[20rem] px-3 py-3 text-left text-xs font-semibold">备注</th>
+                  <th class="min-w-[4rem] px-3 py-3 text-left text-xs font-semibold">推荐人</th>
+                  <th class="min-w-[5.5rem] px-3 py-3 text-left text-xs font-semibold">承接人</th>
+                  <th class="min-w-[6.5rem] px-3 py-3 text-left text-xs font-semibold">最近沟通</th>
+                  <th class="min-w-[3.5rem] px-3 py-3 text-center text-xs font-semibold">报告</th>
+                  <th class="min-w-[4.5rem] px-3 py-3 text-center text-xs font-semibold">操作</th>
                 </tr>
               </thead>
               <tbody>
@@ -228,14 +228,17 @@
                       </button>
                       <span v-else class="text-gray-300 text-sm">·</span>
                     </td>
-                    <td class="px-3 py-3 align-top font-mono text-xs font-semibold text-slate-800 whitespace-nowrap">
+                    <td class="max-w-[14rem] px-3 py-3 align-top font-mono text-xs font-semibold text-slate-800 break-all">
                       {{ deal.id }}
-                      <span v-if="deal.reportCooperationId && deal.reportCooperationId !== deal.id" class="block text-[10px] text-slate-500 font-normal mt-0.5">
+                      <span
+                        v-if="deal.reportCooperationId && deal.reportCooperationId !== deal.id"
+                        class="mt-0.5 block break-all text-[10px] font-normal text-slate-500"
+                      >
                         ↳ 引用 {{ deal.reportCooperationId }}
                       </span>
                     </td>
-                    <td class="px-3 py-3 align-top font-medium text-slate-900">{{ deal.brand }}</td>
-                    <td class="px-3 py-3 align-top text-slate-700">{{ deal.service }}</td>
+                    <td class="px-3 py-3 align-top font-medium text-slate-900 whitespace-nowrap">{{ deal.brand }}</td>
+                    <td class="px-3 py-3 align-top whitespace-nowrap text-slate-700">{{ deal.service }}</td>
                     <td class="px-3 py-3 align-top">
                       <span
                         class="inline-flex max-w-full items-center rounded-full px-2 py-0.5 text-xs font-medium"

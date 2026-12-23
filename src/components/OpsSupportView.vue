@@ -217,21 +217,21 @@
       </div>
 
       <div class="overflow-x-auto">
-        <table class="w-full min-w-[920px] table-fixed text-sm">
+        <table class="w-max min-w-full text-sm">
           <thead class="bg-indigo-50/70 text-left text-xs font-semibold text-slate-600">
             <tr>
-              <th class="w-[18%] px-4 py-3">合作</th>
-              <th class="w-[16%] px-4 py-3">服务 / 进度</th>
-              <th class="w-[12%] px-4 py-3">承接人</th>
-              <th class="w-[40%] px-4 py-3">结算明细</th>
-              <th class="w-[14%] px-4 py-3">最近沟通</th>
+              <th class="min-w-[10rem] max-w-[14rem] px-4 py-3">合作</th>
+              <th class="min-w-[8rem] px-4 py-3">服务 / 进度</th>
+              <th class="min-w-[5rem] px-4 py-3">承接人</th>
+              <th class="min-w-[16rem] px-4 py-3">结算明细</th>
+              <th class="min-w-[6.5rem] px-4 py-3">最近沟通</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="deal in filteredSettledDeals" :key="deal.id" class="border-t border-slate-100 align-top">
               <td class="px-4 py-3">
                 <p class="font-medium text-slate-900">{{ deal.brand }}</p>
-                <p class="mt-1 font-mono text-[11px] text-slate-400">{{ deal.id }}</p>
+                <p class="mt-1 break-all font-mono text-[11px] text-slate-400">{{ deal.id }}</p>
                 <p v-if="settlementMap.get(deal.id)?.activity" class="mt-1 max-w-xs text-xs leading-5 text-slate-500">{{ settlementMap.get(deal.id).activity }}</p>
               </td>
               <td class="px-4 py-3 text-slate-600">
