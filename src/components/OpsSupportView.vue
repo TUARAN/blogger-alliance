@@ -217,14 +217,14 @@
       </div>
 
       <div class="overflow-x-auto">
-        <table class="min-w-full text-sm">
+        <table class="w-full min-w-[920px] table-fixed text-sm">
           <thead class="bg-indigo-50/70 text-left text-xs font-semibold text-slate-600">
             <tr>
-              <th class="px-4 py-3">合作</th>
-              <th class="px-4 py-3">服务 / 进度</th>
-              <th class="px-4 py-3">承接人</th>
-              <th class="px-4 py-3">结算明细</th>
-              <th class="px-4 py-3">最近沟通</th>
+              <th class="w-[18%] px-4 py-3">合作</th>
+              <th class="w-[16%] px-4 py-3">服务 / 进度</th>
+              <th class="w-[12%] px-4 py-3">承接人</th>
+              <th class="w-[40%] px-4 py-3">结算明细</th>
+              <th class="w-[14%] px-4 py-3">最近沟通</th>
             </tr>
           </thead>
           <tbody>

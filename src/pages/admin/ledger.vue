@@ -2,33 +2,76 @@
   <div class="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50">
     <AppNav />
 
-    <section :class="[SITE_CONTENT_SHELL, 'py-8 md:py-10']">
+    <section :class="[SITE_ADMIN_CONTENT_SHELL, 'py-8 md:py-10']">
       <AdminConsoleNav class="mb-5" />
 
-      <div class="mb-5 md:mb-6 flex flex-col md:flex-row md:items-end md:justify-between gap-3">
-        <div>
-          <h1 class="text-2xl md:text-3xl font-bold text-gray-900">站长数据台账</h1>
-          <p class="mt-2 text-sm md:text-base text-gray-600">
-            合作进度、数据报告与年度总览统一查看。
-          </p>
+      <div class="mb-5 rounded-2xl border border-indigo-100 bg-white p-4 shadow-sm md:p-5">
+        <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div class="min-w-0">
+            <h1 class="text-2xl font-bold tracking-tight text-gray-900 md:text-3xl">站长数据台账</h1>
+            <p class="mt-1.5 text-sm text-gray-600 md:text-base">
+              合作进度、数据报告与年度总览统一查看。
+            </p>
+          </div>
+          <div v-if="isUnlocked" class="flex flex-wrap items-center justify-start gap-2 lg:justify-end">
+            <router-link
+              to="/annual-report-2025"
+              class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-orange-200 bg-orange-50 px-3 text-sm font-semibold text-orange-700 hover:bg-orange-100"
+            >
+              <span aria-hidden="true">📈</span>
+              <span>2025 年度总览</span>
+            </router-link>
+            <button
+              type="button"
+              class="inline-flex h-9 shrink-0 items-center rounded-lg border border-gray-300 bg-white px-3 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
+              :disabled="isRefreshing"
+              @click="refreshAll"
+            >
+              {{ isRefreshing ? '加载中…' : '刷新数据' }}
+            </button>
+            <button
+              v-if="settlementKeyReady"
+              type="button"
+              class="inline-flex h-9 shrink-0 items-center rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-slate-600 hover:bg-slate-50"
+              @click="lockSettlement"
+            >
+              锁定金额
+            </button>
+            <button
+              v-else
+              type="button"
+              class="inline-flex h-9 shrink-0 items-center rounded-lg bg-amber-600 px-3 text-sm font-semibold text-white hover:bg-amber-700"
+              @click="openSettlementDialog"
+            >
+              解锁金额
+            </button>
+          </div>
         </div>
-        <div class="flex flex-wrap gap-2">
-          <router-link
-            v-if="isUnlocked"
-            to="/annual-report-2025"
-            class="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border border-orange-200 bg-orange-50 text-sm font-semibold text-orange-700 hover:bg-orange-100"
-          >
-            <span>📈</span>
-            <span>查看 2025 年度总览</span>
-          </router-link>
+
+        <div
+          v-if="isUnlocked"
+          class="mt-4 flex flex-wrap gap-1.5 border-t border-slate-100 pt-4"
+          aria-label="台账查看模式"
+        >
           <button
-            v-if="isUnlocked"
-            class="h-9 px-3 rounded-lg border border-gray-300 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
-            :disabled="isRefreshing"
-            @click="refreshAll"
+            type="button"
+            class="min-h-9 rounded-lg px-4 text-sm font-semibold transition-colors"
+            :class="activeLedgerView === 'progress' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
+            @click="activeLedgerView = 'progress'"
           >
-            {{ isRefreshing ? '加载中...' : '刷新数据' }}
+            活动进度
           </button>
+          <button
+            type="button"
+            class="min-h-9 rounded-lg px-4 text-sm font-semibold transition-colors"
+            :class="activeLedgerView === 'ops' ? 'bg-amber-500 text-amber-950 shadow-sm' : 'text-slate-600 hover:bg-amber-50'"
+            @click="activeLedgerView = 'ops'"
+          >
+            运营支撑
+          </button>
+          <p v-if="!settlementKeyReady" class="ml-auto self-center text-xs text-amber-800">
+            结算金额已隐藏 · 点「解锁金额」（站长口令与本机登录不同，解锁后会记住本设备）
+          </p>
         </div>
       </div>
 
@@ -49,53 +92,6 @@
 
       <!-- Unified ledger -->
       <template v-else-if="isUnlocked">
-        <div v-if="!settlementKeyReady" class="mb-5 rounded-2xl border border-amber-200 bg-white p-5 shadow-sm">
-          <h2 class="text-lg font-bold text-slate-900">输入站长口令</h2>
-          <p class="mt-2 text-sm leading-6 text-slate-600">输入口令后查看结算金额。</p>
-          <form class="mt-4 flex max-w-md flex-col gap-2 sm:flex-row" @submit.prevent="submitSettlementUnlock">
-            <input
-              v-model="passphraseInput"
-              type="password"
-              autocomplete="current-password"
-              placeholder="站长口令"
-              class="h-10 flex-1 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
-            >
-            <button
-              type="submit"
-              class="inline-flex h-10 items-center justify-center rounded-lg bg-amber-600 px-4 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-60"
-              :disabled="settlementUnlocking || !passphraseInput.trim()"
-            >
-              {{ settlementUnlocking ? '解锁中...' : '解锁金额' }}
-            </button>
-          </form>
-          <p v-if="settlementUnlockError" class="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs leading-6 text-rose-800" role="alert">{{ settlementUnlockError }}</p>
-        </div>
-        <div v-else class="mb-3 flex justify-end">
-          <button type="button" class="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-600 hover:bg-slate-50" @click="lockSettlement">
-            锁定金额
-          </button>
-        </div>
-
-        <div class="mb-5 inline-flex flex-wrap rounded-xl border border-indigo-100 bg-white p-1 shadow-sm" aria-label="台账查看模式">
-          <button
-            type="button"
-            class="min-h-10 rounded-lg px-4 text-sm font-semibold transition-colors"
-            :class="activeLedgerView === 'progress' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-50'"
-            @click="activeLedgerView = 'progress'"
-          >
-            活动进度
-          </button>
-          <button
-            type="button"
-            class="min-h-10 rounded-lg px-4 text-sm font-semibold transition-colors"
-            :class="activeLedgerView === 'ops' ? 'bg-amber-500 text-amber-950 shadow-sm' : 'text-slate-600 hover:bg-amber-50'"
-            @click="activeLedgerView = 'ops'"
-          >
-            运营支撑
-          </button>
-
-        </div>
-
         <template v-if="activeLedgerView === 'progress'">
           <LedgerActivityHeatmap :deals="deals" :reports="reports" />
 
@@ -203,19 +199,20 @@
           <!-- Main ledger table -->
           <div class="rounded-2xl border border-indigo-100 bg-white shadow-sm overflow-hidden">
           <div class="overflow-x-auto">
-            <table class="min-w-full text-sm">
+            <table class="w-full min-w-[1080px] table-fixed text-sm">
               <thead class="bg-indigo-50/80 text-gray-700">
                 <tr>
-                  <th class="w-10 px-2 py-3"></th>
-                  <th class="px-3 py-3 text-left text-xs font-semibold">合作编码</th>
-                  <th class="px-3 py-3 text-left text-xs font-semibold">品牌 / 项目</th>
-                  <th class="px-3 py-3 text-left text-xs font-semibold">合作内容</th>
-                  <th class="px-3 py-3 text-left text-xs font-semibold">当前进度</th>
-                  <th class="px-3 py-3 text-left text-xs font-semibold">推荐人</th>
-                  <th class="px-3 py-3 text-left text-xs font-semibold">承接人</th>
-                  <th class="px-3 py-3 text-left text-xs font-semibold">最近沟通</th>
-                  <th class="px-3 py-3 text-center text-xs font-semibold">报告</th>
-                  <th class="px-3 py-3 text-center text-xs font-semibold">操作</th>
+                  <th class="w-9 px-2 py-3"></th>
+                  <th class="w-[12%] px-3 py-3 text-left text-xs font-semibold">合作编码</th>
+                  <th class="w-[9%] px-3 py-3 text-left text-xs font-semibold">品牌</th>
+                  <th class="w-[9%] px-3 py-3 text-left text-xs font-semibold">合作内容</th>
+                  <th class="w-[11%] px-3 py-3 text-left text-xs font-semibold">当前进度</th>
+                  <th class="w-[18%] px-3 py-3 text-left text-xs font-semibold">备注</th>
+                  <th class="w-[8%] px-3 py-3 text-left text-xs font-semibold">推荐人</th>
+                  <th class="w-[10%] px-3 py-3 text-left text-xs font-semibold">承接人</th>
+                  <th class="w-[9%] px-3 py-3 text-left text-xs font-semibold">最近沟通</th>
+                  <th class="w-[6%] px-3 py-3 text-center text-xs font-semibold">报告</th>
+                  <th class="w-[8%] px-3 py-3 text-center text-xs font-semibold">操作</th>
                 </tr>
               </thead>
               <tbody>
@@ -241,18 +238,25 @@
                     <td class="px-3 py-3 align-top text-slate-700">{{ deal.service }}</td>
                     <td class="px-3 py-3 align-top">
                       <span
-                        class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium"
+                        class="inline-flex max-w-full items-center rounded-full px-2 py-0.5 text-xs font-medium"
                         :class="progressBadgeClass(deal)"
                       >
-                        {{ deal.progress || '—' }}
+                        <span class="truncate">{{ deal.progress || '—' }}</span>
                       </span>
-                      <p v-if="deal.remark" class="mt-1 text-xs text-slate-500 leading-5">{{ deal.remark }}</p>
-                      <div v-if="deal.ownerOnly && settlementMap.get(deal.id)?.activity" class="mt-2 text-xs leading-5 text-amber-900">
-                        <p class="whitespace-pre-line">{{ settlementMap.get(deal.id).activity }}</p>
-                      </div>
+                    </td>
+                    <td class="px-3 py-3 align-top text-xs text-slate-600">
+                      <p v-if="deal.remark" class="line-clamp-3 leading-5" :title="deal.remark">{{ deal.remark }}</p>
+                      <p
+                        v-if="deal.ownerOnly && settlementMap.get(deal.id)?.activity"
+                        class="mt-1 line-clamp-2 leading-5 text-amber-900"
+                        :title="settlementMap.get(deal.id)?.activity"
+                      >
+                        {{ settlementMap.get(deal.id)?.activity }}
+                      </p>
+                      <span v-if="!deal.remark && !(deal.ownerOnly && settlementMap.get(deal.id)?.activity)" class="text-slate-300">—</span>
                     </td>
                     <td class="px-3 py-3 align-top text-slate-600 whitespace-nowrap">{{ deal.referrer || '—' }}</td>
-                    <td class="px-3 py-3 align-top text-slate-600">{{ deal.owner || '—' }}</td>
+                    <td class="px-3 py-3 align-top text-slate-600 break-words">{{ deal.owner || '—' }}</td>
                     <td class="px-3 py-3 align-top text-slate-600 font-mono text-xs whitespace-nowrap">{{ deal.updatedAt || '—' }}</td>
 
                     <td class="px-3 py-3 align-top text-center">
@@ -275,7 +279,7 @@
                   <!-- Expanded reports row -->
                   <tr v-if="isExpanded(deal.id) && dealReports(deal).length > 0" class="bg-indigo-50/30 border-t border-indigo-100">
                     <td></td>
-                    <td colspan="9" class="px-3 py-4">
+                    <td colspan="10" class="px-3 py-4">
                       <div class="space-y-3">
                         <div
                           v-for="report in dealReports(deal)"
@@ -312,7 +316,7 @@
                 </template>
 
                 <tr v-if="filteredDeals.length === 0">
-                  <td colspan="10" class="px-4 py-10 text-center text-sm text-gray-500">
+                  <td colspan="11" class="px-4 py-10 text-center text-sm text-gray-500">
                     未找到匹配合作，请调整筛选条件。
                   </td>
                 </tr>
@@ -354,6 +358,52 @@
         />
       </template>
     </section>
+
+    <!-- 站长口令（仅解密本机结算密文，与登录态无关） -->
+    <div
+      v-if="settlementDialogOpen"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4"
+      @click.self="closeSettlementDialog"
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="settlement-unlock-title"
+        class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl"
+        @keydown.esc="closeSettlementDialog"
+      >
+        <h2 id="settlement-unlock-title" class="text-lg font-bold text-slate-900">解锁结算金额</h2>
+        <p class="mt-2 text-sm leading-6 text-slate-600">
+          登录站长账号只能拉取密文；输入站长口令后在本机解密。成功后会记住本设备，无需每次重复输入。
+        </p>
+        <form class="mt-4 space-y-3" @submit.prevent="submitSettlementUnlock">
+          <input
+            v-model="passphraseInput"
+            type="password"
+            autocomplete="current-password"
+            placeholder="站长口令"
+            class="h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+          >
+          <div class="flex justify-end gap-2">
+            <button
+              type="button"
+              class="inline-flex h-10 items-center rounded-lg border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              @click="closeSettlementDialog"
+            >
+              取消
+            </button>
+            <button
+              type="submit"
+              class="inline-flex h-10 items-center rounded-lg bg-amber-600 px-4 text-sm font-semibold text-white hover:bg-amber-700 disabled:opacity-60"
+              :disabled="settlementUnlocking || !passphraseInput.trim()"
+            >
+              {{ settlementUnlocking ? '解锁中…' : '确认解锁' }}
+            </button>
+          </div>
+        </form>
+        <p v-if="settlementUnlockError" class="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-xs leading-6 text-rose-800" role="alert">{{ settlementUnlockError }}</p>
+      </div>
+    </div>
 
     <!-- 报告查看弹窗（只读） -->
     <div
@@ -500,7 +550,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, shallowRef, watch } from 'vue'
 import AppNav from '../../components/AppNav.vue'
 import AdminConsoleNav from '../../components/AdminConsoleNav.vue'
-import { SITE_CONTENT_SHELL } from '../../constants/siteLayout.js'
+import { SITE_ADMIN_CONTENT_SHELL } from '../../constants/siteLayout.js'
 import LedgerActivityHeatmap from '../../components/LedgerActivityHeatmap.vue'
 import OpsSupportView from '../../components/OpsSupportView.vue'
 import { useAuth } from '../../composables/useAuth.js'
@@ -552,6 +602,7 @@ const passphraseInput = ref('')
 const settlementUnlocking = ref(false)
 const settlementKeyReady = ref(false)
 const settlementUnlockError = ref('')
+const settlementDialogOpen = ref(false)
 const unauthorizedSettlementCount = ref(0)
 
 const reportViewerOpen = ref(false)
@@ -738,6 +789,16 @@ async function restoreSettlementUnlock() {
   await decryptSettlementWithCurrentPassphrase({ silent: true })
 }
 
+function openSettlementDialog() {
+  settlementUnlockError.value = ''
+  settlementDialogOpen.value = true
+}
+
+function closeSettlementDialog() {
+  settlementDialogOpen.value = false
+  settlementUnlockError.value = ''
+}
+
 async function submitSettlementUnlock() {
   if (settlementUnlocking.value) return
   const value = passphraseInput.value.trim()
@@ -748,6 +809,7 @@ async function submitSettlementUnlock() {
   if (ok) {
     storeSettlementPassphrase(value)
     passphraseInput.value = ''
+    closeSettlementDialog()
   } else {
     settlementPassphrase.value = ''
     clearSettlementPassphrase()
