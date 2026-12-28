@@ -1,0 +1,15 @@
+{
+  "id": "private-direct-20261228-1",
+  "brand": "站长私有合作",
+  "service": "内容合作",
+  "progress": "结算待确认",
+  "remark": "详情仅站长可见",
+  "category": "",
+  "referrer": "",
+  "owner": "站长",
+  "updatedAt": "2026.12.28",
+  "reportCooperationId": "",
+  "muted": false,
+  "ownerOnly": true,
+  "settlement": "{\"v\":3,\"alg\":\"AES-256-GCM\",\"kdf\":\"PBKDF2-SHA256\",\"iter\":310000,\"salt\":\"YmxvZ2dlci1hbGxpYW5jZTpzZXR0bGVtZW50OnYz\",\"iv\":\"fzaEi1S57e584Tmw\",\"ct\":\"H55yirXviyUpqMDz6cwvlS6Nsmsvyi+W8ugZ0v94bfwRaCWx5L0wNzarwUq77EmiLXiM9gKaUX9w5eFDehSnmDH1HBOOyaoEutxeFIQ/9g3ycyNKQvY+msl59uRs9vCE0EcNUAvM5CPYqFMTb/qzV4C/jx/vTFRSAryZ1LIOe29PlIHSOzdIb6S6HqQaG1+lI1YPOVPVIVYIbWNm0cFUJfQdu6WZJx40bqgcs1CKtVC6hpw13LwYkalS74PzGXTINlOby3+0L69YX/edC/EhDm4dc1G2+WwGyGh2N7qBEmRadq0DmEgSUDFi+/4lltvRwp39tJainUpTWfSQrK2cFKUjKmq0yTkYVz26KNsw09E0CWAFA7+FD7vBqibxBOgi1zAraVzURZIy9VTQfnfWLCvxa7lRMd4UAD1XW8aaXU+JN19RRhEECclH2LvytjH5xEXB/HlWhSoG4hIyjLVokiN35K6m8A1/6GPUXPxBe7wd0c3cBf2H4wQMynBA71Rf+XZRXcJUmkawJmBkxlRF7FHpTkQ=\",\"tag\":\"XdL1FeqA3lx2IKGZKyhfYg==\"}"
+}
