@@ -825,6 +825,13 @@ export const bloggersData = [
 
 ]
 
+// 平台展示名：公众号只展示账号昵称，不再带「微信公众号：」前缀
+export function getPlatformDisplayName(platform) {
+  const text = String(platform || '').trim()
+  const match = text.match(/^微信公众号[：:]\s*(.+)$/)
+  return match ? match[1].trim() : text
+}
+
 // 展示名：微信名（微信公众号名），没有公众号名时只显示原名
 export function getBloggerDisplayName(blogger) {
   if (!blogger) return ''

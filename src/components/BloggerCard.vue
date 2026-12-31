@@ -1,5 +1,5 @@
 <script setup>
-import { getBloggerDisplayName } from '../data/bloggerInfo.js'
+import { getBloggerDisplayName, getPlatformDisplayName } from '../data/bloggerInfo.js'
 
 defineProps({
   blogger: { type: Object, required: true },
@@ -69,14 +69,14 @@ const emit = defineEmits(['toggle-expanded', 'link-click', 'request-platforms', 
             @click="emit('link-click', { platform: account.platform, url: account.url, bloggerName: blogger.name })"
           >
             <span class="mr-1 opacity-80">{{ account.icon }}</span>
-            {{ account.platform }}
+            {{ getPlatformDisplayName(account.platform) }}
           </a>
           <span
             v-else
             class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] text-slate-400 border border-slate-100 whitespace-nowrap"
           >
             <span class="mr-1 opacity-80">{{ account.icon }}</span>
-            {{ account.platform }}
+            {{ getPlatformDisplayName(account.platform) }}
           </span>
         </template>
 

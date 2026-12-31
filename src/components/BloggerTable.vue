@@ -1,5 +1,5 @@
 <script setup>
-import { getBloggerDisplayName } from '../data/bloggerInfo.js'
+import { getBloggerDisplayName, getPlatformDisplayName } from '../data/bloggerInfo.js'
 
 defineProps({
   bloggers: { type: Array, required: true },
@@ -101,21 +101,13 @@ const emit = defineEmits(['link-click', 'request-platforms', 'avatar-error'])
                       bloggerName: blogger.name
                     })"
                   >
-                    {{
-                      getAccountByPlatform(blogger, platform).platform.includes(':')
-                        ? getAccountByPlatform(blogger, platform).platform.split(':')[1]
-                        : '点击查看'
-                    }}
+                    {{ getPlatformDisplayName(getAccountByPlatform(blogger, platform).platform) }}
                   </a>
                   <span
                     v-else
                     class="text-sm text-gray-400 truncate max-w-[120px] cursor-default"
                   >
-                    {{
-                      getAccountByPlatform(blogger, platform).platform.includes(':')
-                        ? getAccountByPlatform(blogger, platform).platform.split(':')[1]
-                        : '暂无链接'
-                    }}
+                    {{ getPlatformDisplayName(getAccountByPlatform(blogger, platform).platform) }}
                   </span>
 
                   <button
