@@ -1,6 +1,6 @@
 <script setup>
 import { computed, reactive, ref, watch } from 'vue'
-import { bloggersData } from '../data/bloggerInfo.js'
+import { bloggersData, getBloggerDisplayName } from '../data/bloggerInfo.js'
 import QuoteRoundHistory from './QuoteRoundHistory.vue'
 import {
   PRICING_CONFIG,
@@ -720,7 +720,7 @@ function closePreview() {
           <article v-for="blogger in filteredBloggers" :key="blogger.id" class="rounded-xl border border-slate-100 bg-slate-50/70 p-3">
             <div class="flex items-start justify-between gap-2">
               <div class="min-w-0">
-                <p class="truncate font-semibold text-slate-900">{{ blogger.name }}</p>
+                <p class="truncate font-semibold text-slate-900">{{ getBloggerDisplayName(blogger) }}</p>
                 <p class="mt-0.5 text-[11px] text-slate-500">{{ blogger.followers }} · {{ blogger.primaryPlatform || '多平台' }}</p>
               </div>
               <span v-if="previousNames.has(blogger.name.toLowerCase())" class="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">曾合作</span>

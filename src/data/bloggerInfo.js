@@ -825,6 +825,18 @@ export const bloggersData = [
 
 ]
 
+// 展示名：微信名（微信公众号名），没有公众号名时只显示原名
+export function getBloggerDisplayName(blogger) {
+  if (!blogger) return ''
+  const wechatPlatform = (blogger.socialAccounts || [])
+    .map((account) => String(account?.platform || '').trim())
+    .find((platform) => /^微信公众号[：:]/.test(platform))
+  if (!wechatPlatform) return blogger.name
+  const publicName = wechatPlatform.replace(/^微信公众号[：:]/, '').trim()
+  if (!publicName || String(blogger.name).includes(publicName)) return blogger.name
+  return `${blogger.name}（${publicName}）`
+}
+
 // 合作热度排序优先级（按列表顺序：越靠前越高）
 // 匹配规则：博主姓名包含此关键词即视为命中
 // 调整这里即可重排首页"合作热度"排序，无需改动页面代码

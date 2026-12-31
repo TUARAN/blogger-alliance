@@ -1,4 +1,6 @@
 <script setup>
+import { getBloggerDisplayName } from '../data/bloggerInfo.js'
+
 defineProps({
   blogger: { type: Object, required: true },
   expanded: { type: Boolean, default: false },
@@ -45,7 +47,7 @@ const emit = defineEmits(['toggle-expanded', 'link-click', 'request-platforms', 
           <div class="w-full text-center">
             <span class="relative inline-block max-w-full">
               <span class="text-lg font-semibold text-slate-900 whitespace-normal break-words leading-snug transition-colors">
-                {{ blogger.name }}
+                {{ getBloggerDisplayName(blogger) }}
               </span>
               <span class="absolute left-full ml-2 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500 whitespace-nowrap tabular-nums">
                 {{ blogger.followers }}

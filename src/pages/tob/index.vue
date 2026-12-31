@@ -434,7 +434,7 @@
 
 <script setup>
 import { ref, onMounted, computed } from 'vue'
-import { bloggersData, cooperationHeatOrder } from '../../data/bloggerInfo.js'
+import { bloggersData, cooperationHeatOrder, getBloggerDisplayName } from '../../data/bloggerInfo.js'
 import { trackLinkClick, getBloggerStats, recordPageView } from '../../utils/stats.js'
 import bloggerRosterFile from '../../data/博主联盟花名册v20260616.xlsx?url'
 import { showToast } from '../../utils/toast.js'
@@ -601,7 +601,7 @@ const copyTableToClipboard = () => {
 
   const rows = filteredAndSortedBloggers.value.map((blogger) => {
     const rowData = [
-      blogger.name,
+      getBloggerDisplayName(blogger),
       blogger.followers,
       blogger.expandedContent.specialties.join(', '),
       blogger.introduction.replace(/\n|\r/g, ' ')

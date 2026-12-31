@@ -1,4 +1,6 @@
 <script setup>
+import { getBloggerDisplayName } from '../data/bloggerInfo.js'
+
 defineProps({
   bloggers: { type: Array, required: true },
   availablePlatforms: { type: Array, required: true },
@@ -57,7 +59,7 @@ const emit = defineEmits(['link-click', 'request-platforms', 'avatar-error'])
                 </div>
                 <div class="ml-4">
                   <div class="text-sm font-medium text-gray-900">
-                    <span>{{ blogger.name }}</span>
+                    <span>{{ getBloggerDisplayName(blogger) }}</span>
                   </div>
                 </div>
               </div>
