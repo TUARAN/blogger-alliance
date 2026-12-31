@@ -608,7 +608,7 @@ const copyTableToClipboard = () => {
     ]
     availablePlatforms.value.forEach((p) => {
       const acc = getAccountByPlatform(blogger, p)
-      rowData.push(acc ? acc.url : '-')
+      rowData.push(acc && acc.url ? acc.url : '-')
     })
     return rowData.join('\t')
   })

@@ -87,6 +87,7 @@ const emit = defineEmits(['link-click', 'request-platforms', 'avatar-error'])
                 <div class="flex items-center gap-1.5">
                   <span class="text-lg">{{ getAccountByPlatform(blogger, platform).icon }}</span>
                   <a
+                    v-if="getAccountByPlatform(blogger, platform).url && getAccountByPlatform(blogger, platform).url.trim() !== ''"
                     :href="getAccountByPlatform(blogger, platform).url"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -104,6 +105,16 @@ const emit = defineEmits(['link-click', 'request-platforms', 'avatar-error'])
                         : '点击查看'
                     }}
                   </a>
+                  <span
+                    v-else
+                    class="text-sm text-gray-400 truncate max-w-[120px] cursor-default"
+                  >
+                    {{
+                      getAccountByPlatform(blogger, platform).platform.includes(':')
+                        ? getAccountByPlatform(blogger, platform).platform.split(':')[1]
+                        : '暂无链接'
+                    }}
+                  </span>
 
                   <button
                     v-if="hasOnlyOnePlatform(blogger)"

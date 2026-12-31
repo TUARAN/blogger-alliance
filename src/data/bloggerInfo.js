@@ -691,6 +691,137 @@ export const bloggersData = [
       recentPosts: ['前端学习笔记', 'Vue.js 实战技巧', 'AI Agent 落地实践']
     }
   },
+  {
+    id: 45,
+    name: '亮',
+    illustration: '/avatars/owl.webp',
+    introduction: '多平台技术博主，公众号「奔跑的码仔」8K 粉、CSDN 2.8W 粉、知乎 500 粉，专注技术干货与工具实践分享',
+    followers: '36.5K+',
+    socialAccounts: [
+      { platform: '微信公众号：奔跑的码仔', url: '', icon: '🌏' },
+      { platform: 'CSDN', url: '', icon: '💻' },
+      { platform: '知乎', url: '', icon: '📚' }
+    ],
+    expandedContent: {
+      specialties: ['技术写作', '多平台运营', '工具分享', '技术实践'],
+      achievements: ['公众号「奔跑的码仔」8K 粉', 'CSDN 2.8W 粉', '知乎 500 粉', '全网粉丝 36K+'],
+      recentPosts: ['技术实践干货', '工具使用与提效', '多平台内容运营']
+    }
+  },
+  {
+    id: 46,
+    name: '阿成',
+    illustration: '/avatars/fox.webp',
+    introduction: '数码科技博主，运营公众号「数码亿秒钟」，粉丝 6.8K，专注数码产品体验与实用工具分享',
+    followers: '6.8K+',
+    socialAccounts: [
+      { platform: '微信公众号：数码亿秒钟', url: '', icon: '🌏' }
+    ],
+    expandedContent: {
+      specialties: ['数码科技', '产品体验', '技术分享', '公众号运营'],
+      achievements: ['公众号「数码亿秒钟」6.8K 粉', '数码科技内容创作者'],
+      recentPosts: ['数码产品体验', '实用工具推荐', '数码科技资讯']
+    }
+  },
+  {
+    id: 47,
+    name: '13妖',
+    illustration: '/avatars/robot.webp',
+    introduction: '多平台技术博主，CSDN 3K 粉、公众号「小妖同学学AI」2K 粉，专注 AI 学习与实践内容分享',
+    followers: '5K+',
+    socialAccounts: [
+      { platform: '微信公众号：小妖同学学AI', url: '', icon: '🌏' },
+      { platform: 'CSDN', url: '', icon: '💻' }
+    ],
+    expandedContent: {
+      specialties: ['AI 学习', '技术写作', '多平台运营'],
+      achievements: ['CSDN 3K 粉', '公众号「小妖同学学AI」2K 粉', '全网粉丝 5K+'],
+      recentPosts: ['AI 学习路径', 'AI 工具实操', '技术写作分享']
+    }
+  },
+  {
+    id: 48,
+    name: 'Jack',
+    illustration: '/avatars/glasses.webp',
+    introduction: '多平台技术博主，运营公众号「ai辉」3K 粉，覆盖 CSDN、掘金、知乎等平台，专注 AI 与技术内容分享',
+    followers: '3K+',
+    socialAccounts: [
+      { platform: '微信公众号：ai辉', url: '', icon: '🌏' },
+      { platform: 'CSDN', url: '', icon: '💻' },
+      { platform: '掘金', url: '', icon: '📝' },
+      { platform: '知乎', url: '', icon: '📚' }
+    ],
+    expandedContent: {
+      specialties: ['AI 应用', '技术写作', '多平台运营', '技术分享'],
+      achievements: ['公众号「ai辉」3K 粉', '覆盖 CSDN、掘金、知乎等多平台'],
+      recentPosts: ['AI 应用实践', '技术干货分享', '多平台运营心得']
+    }
+  },
+  {
+    id: 49,
+    name: '谢俊',
+    illustration: '/avatars/hiker.webp',
+    introduction: '多平台技术博主，公众号 4K+ 粉、知乎 3K+ 粉、头条号 1K 粉，长期输出技术实践与行业观察',
+    followers: '8K+',
+    socialAccounts: [
+      { platform: '微信公众号', url: '', icon: '🌏' },
+      { platform: '知乎', url: '', icon: '📚' },
+      { platform: '今日头条', url: '', icon: '📰' }
+    ],
+    expandedContent: {
+      specialties: ['技术写作', '多平台运营', '行业观察', '技术分享'],
+      achievements: ['公众号 4K+ 粉', '知乎 3K+ 粉', '头条号 1K 粉', '全网粉丝 8K+'],
+      recentPosts: ['技术实践分享', '行业趋势观察', '开发经验总结']
+    }
+  },
+  {
+    id: 50,
+    name: '西西',
+    illustration: '/avatars/kitten.webp',
+    introduction: 'CSDN 技术博主，粉丝 3W，专注技术文章输出与开发经验分享',
+    followers: '30K+',
+    socialAccounts: [
+      { platform: 'CSDN', url: '', icon: '💻' }
+    ],
+    expandedContent: {
+      specialties: ['技术写作', 'CSDN 运营', '开发实践', '知识分享'],
+      achievements: ['CSDN 3W 粉', '技术内容创作者'],
+      recentPosts: ['技术文章精选', '开发实践总结', '学习路线分享']
+    }
+  },
+  {
+    id: 51,
+    name: '北辰alk',
+    illustration: '/avatars/mountains.webp',
+    introduction: '多平台技术博主，CSDN 4.4W 粉、公众号 1K 粉，活跃于掘金，专注技术写作与开发实践',
+    followers: '45K+',
+    socialAccounts: [
+      { platform: 'CSDN', url: '', icon: '💻' },
+      { platform: '微信公众号', url: '', icon: '🌏' },
+      { platform: '掘金', url: '', icon: '📝' }
+    ],
+    expandedContent: {
+      specialties: ['技术写作', '开发实践', '多平台运营', '技术分享'],
+      achievements: ['CSDN 4.4W 粉', '公众号 1K 粉', '掘金创作者', '全网粉丝 45K+'],
+      recentPosts: ['技术实践笔记', '开发经验分享', '多平台运营心得']
+    }
+  },
+  {
+    id: 52,
+    name: '小博AI学习笔记',
+    illustration: '/avatars/sailboat.webp',
+    introduction: 'AI 学习博主，公众号 6K 粉、CSDN 11K 粉，专注 AI 工具、学习方法与实战笔记分享',
+    followers: '17K+',
+    socialAccounts: [
+      { platform: '微信公众号', url: '', icon: '🌏' },
+      { platform: 'CSDN', url: '', icon: '💻' }
+    ],
+    expandedContent: {
+      specialties: ['AI 工具', 'AI 学习', '实战笔记', '技术分享'],
+      achievements: ['公众号 6K 粉', 'CSDN 11K 粉', '全网粉丝 17K+'],
+      recentPosts: ['AI 工具实测', 'AI 学习方法', '实战项目笔记']
+    }
+  },
 
 ]
 
