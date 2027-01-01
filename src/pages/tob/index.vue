@@ -113,6 +113,9 @@
               <span class="font-medium text-white">享更多曝光，商单优先推荐，</span>
               让每一篇认真写的内容都更有价值。
             </p>
+            <p class="mt-2 text-xs leading-6 text-indigo-200/70">
+              复制入驻指令发给你的 AI Agent，自动修改资料并提交 PR。
+            </p>
           </div>
           <div class="flex flex-col gap-4 lg:items-end">
             <div class="flex flex-wrap gap-2">
@@ -127,20 +130,21 @@
               </span>
             </div>
             <div class="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-indigo-50"
+                @click="copyJoinAgentPrompt"
+              >
+                复制入驻指令
+                <span aria-hidden="true">→</span>
+              </button>
               <a
-                href="https://github.com/TUARAN/blogger-alliance"
+                href="https://github.com/TUARAN/blogger-alliance/blob/main/.claude/skills/join-blogger-alliance/SKILL.md"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-indigo-50"
-              >
-                申请入驻
-                <span aria-hidden="true">→</span>
-              </a>
-              <a
-                href="#join-cta"
                 class="inline-flex items-center text-sm font-medium text-indigo-100/80 underline-offset-4 hover:text-white hover:underline"
               >
-                了解入驻权益
+                查看入驻 Skill
               </a>
             </div>
           </div>
@@ -445,15 +449,14 @@
               想共创内容、尝试 AI 项目、打磨开发者工具，或者用兼职方式参与真实合作。欢迎长期协作，也欢迎从一次共创开始。
             </p>
             <div class="mt-6 flex flex-wrap items-center gap-3">
-              <a
-                href="https://github.com/TUARAN/blogger-alliance"
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
                 class="inline-flex items-center gap-2 rounded-full bg-slate-900 px-5 py-2.5 text-sm font-medium text-white hover:bg-slate-800 transition-colors"
+                @click="copyJoinAgentPrompt"
               >
-                加入博主联盟
+                复制入驻指令
                 <span aria-hidden="true">→</span>
-              </a>
+              </button>
               <router-link
                 to="/academy"
                 class="inline-flex items-center text-sm font-medium text-amber-700 hover:text-amber-900 underline-offset-4 hover:underline"
@@ -717,6 +720,18 @@ const bloggersShownInGrid = computed(() => {
 const showGridExpandToggle = computed(
   () => viewMode.value === 'grid' && filteredAndSortedBloggers.value.length > BLOGGER_GRID_PREVIEW
 )
+
+const JOIN_SKILL_URL = 'https://raw.githubusercontent.com/TUARAN/blogger-alliance/main/.claude/skills/join-blogger-alliance/SKILL.md'
+const JOIN_AGENT_PROMPT = `请阅读并执行 Blogger Alliance 的博主入驻 Skill：\n${JOIN_SKILL_URL}\n\n按 Skill 要求向我收集并确认博主资料，修改 src/data/bloggerInfo.js，提交到新分支，并向 TUARAN/blogger-alliance 的 main 分支创建 Pull Request。完成后把 PR 链接发我。`
+
+const copyJoinAgentPrompt = async () => {
+  try {
+    await navigator.clipboard.writeText(JOIN_AGENT_PROMPT)
+    showToast('已复制入驻指令，发给你的 AI Agent 执行即可', { type: 'success' })
+  } catch {
+    showToast('复制失败，请手动复制', { type: 'error' })
+  }
+}
 
 onMounted(() => {
   recordPageView()

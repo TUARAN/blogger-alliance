@@ -20,9 +20,24 @@
 
 ## 🤝 加入博主联盟
 
-### 🎯 如何加入？
+### ⚡ 方式一：让 AI Agent 自动提交 PR（推荐）
 
-如果你想加入我们的开发者联盟，请按照以下规范流程操作：
+复制下面指令发给你的 AI Agent（Claude Code / Codex / Cursor 等）：
+
+```text
+请阅读并执行 Blogger Alliance 的博主入驻 Skill：
+https://raw.githubusercontent.com/TUARAN/blogger-alliance/main/.claude/skills/join-blogger-alliance/SKILL.md
+
+按 Skill 要求向我收集并确认博主资料，修改 src/data/bloggerInfo.js，提交到新分支，并向 TUARAN/blogger-alliance 的 main 分支创建 Pull Request。完成后把 PR 链接发我。
+```
+
+Agent 会读取 Skill、确认你的资料、修改 `src/data/bloggerInfo.js`、运行构建并创建 Pull Request。
+
+Skill 原文：[`.claude/skills/join-blogger-alliance/SKILL.md`](.claude/skills/join-blogger-alliance/SKILL.md)
+
+### 🎯 方式二：手动 Fork 提交
+
+如果你想手动加入我们的开发者联盟，请按照以下规范流程操作：
 
 #### 1️⃣ Fork 项目
 首先 Fork 这个项目到你的 GitHub 账号下
