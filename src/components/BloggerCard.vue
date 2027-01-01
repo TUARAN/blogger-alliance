@@ -1,5 +1,6 @@
 <script setup>
-import { getBloggerDisplayName, getPlatformDisplayName } from '../data/bloggerInfo.js'
+import BloggerName from './BloggerName.vue'
+import { getPlatformDisplayName } from '../data/bloggerInfo.js'
 
 defineProps({
   blogger: { type: Object, required: true },
@@ -44,14 +45,10 @@ const emit = defineEmits(['toggle-expanded', 'link-click', 'request-platforms', 
         </div>
 
         <div class="mt-3 min-w-0">
-          <div class="w-full text-center">
-            <span class="relative inline-block max-w-full">
-              <span class="text-lg font-semibold text-slate-900 whitespace-normal break-words leading-snug transition-colors">
-                {{ getBloggerDisplayName(blogger) }}
-              </span>
-              <span class="absolute left-full ml-2 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500 whitespace-nowrap tabular-nums">
-                {{ blogger.followers }}
-              </span>
+          <div class="flex flex-wrap items-baseline justify-center gap-x-2 text-center">
+            <BloggerName :blogger="blogger" class="min-w-0 text-lg font-semibold leading-snug text-slate-900" />
+            <span class="whitespace-nowrap text-xs font-medium tabular-nums text-slate-500">
+              {{ blogger.followers }}
             </span>
           </div>
           <p class="text-xs text-slate-500 mt-1 leading-snug line-clamp-3">{{ blogger.introduction }}</p>

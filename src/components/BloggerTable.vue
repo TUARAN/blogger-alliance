@@ -1,5 +1,6 @@
 <script setup>
-import { getBloggerDisplayName, getPlatformDisplayName } from '../data/bloggerInfo.js'
+import BloggerName from './BloggerName.vue'
+import { getPlatformDisplayName } from '../data/bloggerInfo.js'
 
 defineProps({
   bloggers: { type: Array, required: true },
@@ -59,7 +60,7 @@ const emit = defineEmits(['link-click', 'request-platforms', 'avatar-error'])
                 </div>
                 <div class="ml-4">
                   <div class="text-sm font-medium text-gray-900">
-                    <span>{{ getBloggerDisplayName(blogger) }}</span>
+                    <BloggerName :blogger="blogger" />
                   </div>
                 </div>
               </div>

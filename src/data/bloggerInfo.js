@@ -832,16 +832,17 @@ export function getPlatformDisplayName(platform) {
   return match ? match[1].trim() : text
 }
 
-// 展示名：微信名（微信公众号名），没有公众号名时只显示原名
+// 只给昵称未包含的公众号名添加备注，保留昵称本身的括号。
+export function getBloggerAccountNote(blogger) {
+  const account = blogger?.socialAccounts?.find(item =>
+    /^微信公众号[：:]/.test(String(item?.platform || '').trim())
+  )
+  const name = String(account?.platform || '').trim().replace(/^微信公众号[：:]/, '').trim()
+  return name && !String(blogger.name).includes(name) ? `（${name}）` : ''
+}
+
 export function getBloggerDisplayName(blogger) {
-  if (!blogger) return ''
-  const wechatPlatform = (blogger.socialAccounts || [])
-    .map((account) => String(account?.platform || '').trim())
-    .find((platform) => /^微信公众号[：:]/.test(platform))
-  if (!wechatPlatform) return blogger.name
-  const publicName = wechatPlatform.replace(/^微信公众号[：:]/, '').trim()
-  if (!publicName || String(blogger.name).includes(publicName)) return blogger.name
-  return `${blogger.name}（${publicName}）`
+  return blogger ? blogger.name + getBloggerAccountNote(blogger) : ''
 }
 
 // 合作热度排序优先级（按列表顺序：越靠前越高）
