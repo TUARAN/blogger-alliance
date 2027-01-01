@@ -91,6 +91,63 @@
       </div>
     </section>
 
+    <!-- 招募博主 -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10" aria-labelledby="recruit-bloggers-title">
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-950 via-indigo-950 to-violet-950 px-6 py-8 shadow-xl shadow-indigo-950/20 sm:px-10 sm:py-10">
+        <div class="pointer-events-none absolute -top-24 -right-16 h-64 w-64 rounded-full bg-violet-500/20 blur-3xl"></div>
+        <div class="pointer-events-none absolute -bottom-28 -left-10 h-64 w-64 rounded-full bg-indigo-500/20 blur-3xl"></div>
+        <div class="relative flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
+          <div class="max-w-2xl">
+            <span class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-indigo-100 backdrop-blur">
+              <span class="relative flex h-2 w-2">
+                <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-400"></span>
+              </span>
+              持续招募中
+            </span>
+            <h2 id="recruit-bloggers-title" class="mt-4 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+              招募技术博主，欢迎入驻博主联盟
+            </h2>
+            <p class="mt-3 text-sm leading-7 text-indigo-100/80 sm:text-base">
+              分享你的技术内容，链接真实 AI / 开发者品牌。
+              <span class="font-medium text-white">享更多曝光，商单优先推荐，</span>
+              让每一篇认真写的内容都更有价值。
+            </p>
+          </div>
+          <div class="flex flex-col gap-4 lg:items-end">
+            <div class="flex flex-wrap gap-2">
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-medium text-indigo-100">
+                <span aria-hidden="true">📣</span> 更多曝光
+              </span>
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-medium text-indigo-100">
+                <span aria-hidden="true">🎯</span> 商单优先推荐
+              </span>
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/10 px-3 py-1.5 text-xs font-medium text-indigo-100">
+                <span aria-hidden="true">🤝</span> 1v1 对接
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+              <a
+                href="https://github.com/TUARAN/blogger-alliance"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-slate-950 transition-colors hover:bg-indigo-50"
+              >
+                申请入驻
+                <span aria-hidden="true">→</span>
+              </a>
+              <a
+                href="#join-cta"
+                class="inline-flex items-center text-sm font-medium text-indigo-100/80 underline-offset-4 hover:text-white hover:underline"
+              >
+                了解入驻权益
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- 博主团队展示 -->
     <section id="blogger-team" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-20 scroll-mt-24">
       <div class="text-center mb-12">
