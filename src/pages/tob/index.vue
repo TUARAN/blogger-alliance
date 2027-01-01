@@ -264,7 +264,7 @@
                 </div>
                 <div class="mt-3 text-base font-semibold text-slate-900">开发者真实在场</div>
                 <p class="mt-2 text-sm leading-5 text-slate-600">
-                  41 位长期活跃的技术博主 + 20 个开发者社群，覆盖掘金 / 知乎 / 小红书 / 公众号 / X 等讨论场。
+                  49 位长期活跃的技术博主 + 20 个开发者社群，覆盖掘金 / 知乎 / 小红书 / 公众号 / X 等讨论场。
                 </p>
                 <div class="mt-2 flex flex-wrap gap-1.5 text-[11px]">
                   <span class="rounded-md bg-emerald-50 text-emerald-700 px-2 py-0.5">5+ 主流平台</span>
